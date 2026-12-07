@@ -84,12 +84,9 @@ export default function NoirCampaignExperience({
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const heroRef = useRef(null);
+  const menuRef = useRef(null);
   const productShowcase = useMemo(() => products.filter((product) => product.image).slice(0, 3), [products]);
   const featured = productShowcase[0] || products[0] || null;
-  const collections = useMemo(
-    () => filters.filter((filter) => filter !== "ALL"),
-    [filters]
-  );
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -116,6 +113,35 @@ export default function NoirCampaignExperience({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const firstControl = menuRef.current?.querySelector("button:not([disabled]), a[href]");
+    firstControl?.focus();
+    const trapFocus = (event) => {
+      if (event.key !== "Tab") return;
+      const controls = menuRef.current?.querySelectorAll("button:not([disabled]), a[href]");
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", trapFocus);
+    return () => {
+      window.removeEventListener("keydown", trapFocus);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -298,7 +324,7 @@ export default function NoirCampaignExperience({
         <div className="noir-footer-bottom"><span>© 2026 TWENTY—FOURTH®. ALL RIGHTS RESERVED.</span><span>ONE NAME · ONE PRIDE · ONE LEGACY.</span><a href="#campaign">BACK TO TOP ↑</a></div>
       </footer>
 
-      {menuOpen && <div className="noir-menu" role="dialog" aria-modal="true" aria-label="Main navigation"><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={23}/></button><span>TWENTY—FOURTH® / NAVIGATION</span>{[["SHOP","shop"],["CAMPAIGN","drops"],["LOOKBOOK","lookbook"],["IDENTITY","identity"],["JOURNAL","journal"],["DISPATCH","dispatch"]].map(([label,id],index)=><button type="button" key={id} onClick={() => scrollTo(id)}><small>0{index+1}</small>{label}<ArrowUpRight size={20}/></button>)}<a href="/account">ACCOUNT <ArrowUpRight size={18}/></a></div>}
+      {menuOpen && <div ref={menuRef} className="noir-menu" role="dialog" aria-modal="true" aria-label="Main navigation"><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={23}/></button><span>TWENTY—FOURTH® / NAVIGATION</span>{[["SHOP","shop"],["CAMPAIGN","drops"],["LOOKBOOK","lookbook"],["IDENTITY","identity"],["JOURNAL","journal"],["DISPATCH","dispatch"]].map(([label,id],index)=><button type="button" key={id} onClick={() => scrollTo(id)}><small>0{index+1}</small>{label}<ArrowUpRight size={20}/></button>)}<a href="/account">ACCOUNT <ArrowUpRight size={18}/></a></div>}
       <button type="button" className={`noir-menu-trigger ${scrolled ? "is-visible" : ""}`} onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu size={18}/><span>MENU</span></button>
     </div>
   );
