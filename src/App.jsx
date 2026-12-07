@@ -57,7 +57,6 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
   const [notice, setNotice] = useState("");
   const heroRef = useRef(null);
 
@@ -137,9 +136,8 @@ function App() {
 
   const subscribe = (event) => {
     event.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail("");
+    setNotice("Newsletter signup is not connected yet.");
+    window.setTimeout(() => setNotice(""), 2600);
   };
 
   const closeMenu = () => setMenuOpen(false);
@@ -219,7 +217,7 @@ function App() {
 
         <section className="newsletter-section section-pad" id="newsletter">
           <div className="newsletter-top" data-reveal><p className="eyebrow">STAY IN THE LOOP</p><span>THE 24 DISPATCH / 001</span></div>
-          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" placeholder="YOUR EMAIL ADDRESS" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">{subscribed ? "YOU'RE ON THE LIST. SEE YOU SOON." : "NO SPAM. JUST THE GOOD STUFF."}</span></div></div>
+          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" placeholder="YOUR EMAIL ADDRESS" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">SIGNUP PREVIEW — EMAIL SERVICE NOT CONNECTED.</span></div></div>
         </section>
       </main>
 
