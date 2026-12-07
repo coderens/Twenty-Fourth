@@ -27,9 +27,9 @@ npm run build
 ```
 
 ## Prototype notes
-The current storefront includes responsive navigation, collection filtering, product quick views, a local shopping bag, and a newsletter interaction. Checkout, payment processing, inventory, customer accounts, and newsletter delivery are not connected. Product prices, images, availability, and descriptions are sample content and should be replaced with approved launch information.
+The current storefront is a brand and collection preview. It includes responsive navigation, collection filtering, product preview dialogs, reduced-motion-aware animation, and a locally persisted shopping-bag shell. Product purchasing is intentionally disabled while launch prices, sizes, and availability remain unconfirmed. Checkout, payment processing, inventory, customer accounts, and newsletter delivery are not connected. Product imagery and product details remain placeholders and must be replaced with approved launch assets and information.
 
-## Image assets
+## Validation\n\nRun `npm install` followed by `npm run build` before deploying. A production build and desktop/mobile browser review must be completed after each substantial change.\n\n## Image assets
 Campaign and product imagery currently uses remote Unsplash image URLs. Replace these with Twenty-Fourth-owned or properly licensed campaign/product photographs before public launch.
 
 © Twenty-Fourth®
