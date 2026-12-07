@@ -8,6 +8,7 @@ import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import AccountPage from "./pages/AccountPage";
 import AdminPage from "./pages/AdminPage";
 import CheckoutPage from "./pages/CheckoutPage";
+import ProductDetailDialog from "./components/ProductDetailDialog";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,7 +29,6 @@ function Storefront() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [catalogAttempt, setCatalogAttempt] = useState(0);
-  const [selectedVariantId, setSelectedVariantId] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [email, setEmail] = useState("");
@@ -59,7 +59,7 @@ function Storefront() {
       .then((rows) => {
         if (!active) return;
         setCatalogProducts(rows.map((product) => {
-          const image = product.product_images?.[0]?.public_url;
+          const images = product.product_images || [];
           const variants = product.product_variants || [];
           return {
             id: product.id,
@@ -68,8 +68,11 @@ function Storefront() {
             price: product.price == null ? null : Number(product.price),
             color: variants[0]?.color || "See available variants",
             tag: product.collection || "CORE",
-            image,
-            fit: product.description || "Everyday fit",
+            image: images[0]?.public_url || "",
+            images: images.map((entry) => ({
+              ...entry,
+              alt_text: entry.alt_text || product.name
+            })),
             variants,
             description: product.description || ""
           };
@@ -179,7 +182,65 @@ function Storefront() {
 
 
   const updateQuantity = (id, delta) => {
-    setBag((current) => current.map((item) => item.id === id ? { ...item, quantity: item.quantity + delta } : item).filter((item) => item.quantity > 0));
+    const item = bag.find((entry) => entry.id === id);
+    if (!item) return;
+
+    if (
+      delta > 0 &&
+      item.stock_quantity != null &&
+      item.quantity + delta > Number(item.stock_quantity)
+    ) {
+      showNotice("That is the available quantity for this size.");
+      return;
+    }
+
+    setBag((current) => current
+      .map((entry) => entry.id === id ? { ...entry, quantity: entry.quantity + delta } : entry)
+      .filter((entry) => entry.quantity > 0));
+  };
+
+  const addToBag = (product, variant) => {
+    const price = variant.price_override == null ? product.price : Number(variant.price_override);
+    const stockQuantity = Number(variant.stock_quantity ?? 0);
+    const id = `${product.id}:${variant.id}`;
+    const existing = bag.find((item) => item.id === id);
+
+    if (price == null || !Number.isFinite(price)) {
+      showNotice("Pricing is not available for this piece yet.");
+      return;
+    }
+    if (stockQuantity < 1) {
+      showNotice("This size is currently unavailable.");
+      return;
+    }
+    if (existing && existing.quantity >= stockQuantity) {
+      showNotice("That is the available quantity for this size.");
+      return;
+    }
+
+    setBag((current) => {
+      const found = current.find((item) => item.id === id);
+      if (found) {
+        return current.map((item) => item.id === id
+          ? { ...item, quantity: Math.min(item.quantity + 1, stockQuantity) }
+          : item);
+      }
+      return [...current, {
+        id,
+        product_id: product.id,
+        variant_id: variant.id,
+        name: product.name,
+        size: variant.size,
+        color: variant.color,
+        price,
+        image: product.image,
+        stock_quantity: stockQuantity,
+        quantity: 1
+      }];
+    });
+
+    setSelectedProduct(null);
+    showNotice("Added to your bag.");
   };
 
   const subscribe = async (event) => {
@@ -256,7 +317,7 @@ function Storefront() {
           <div className="product-grid" aria-live="polite" aria-busy={catalogLoading}>
             {catalogLoading && Array.from({ length: 3 }).map((_, index) => <div className="product-skeleton" key={index} aria-hidden="true"><div className="product-skeleton-image"/><div className="product-skeleton-line"/><div className="product-skeleton-line short"/></div>)}
             {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
-              <button className="product-image-button" onClick={() => { setSelectedProduct(product); setSelectedVariantId(product.variants?.[0]?.id || ""); }} aria-label={`View ${product.name}`}>
+              <button className="product-image-button" onClick={() => setSelectedProduct(product)} aria-label={`View ${product.name}`}>
                 {product.image ? <img className="product-image" src={product.image} alt={`${product.name} in ${product.color}`} width="1000" height="1300" loading="lazy" decoding="async" /> : <span className="product-image" aria-label="Product image coming soon" />}
                 <span className="product-tag">{product.tag}</span><span className="quick-view">QUICK VIEW <ArrowUpRight size={14}/></span>
               </button>
@@ -330,7 +391,7 @@ function Storefront() {
       {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
         <div ref={dialogRef} className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
           <button className="modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close"><X/></button>
-          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2 id="dialog-title">SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><img className="bag-thumb" src={item.image} alt="" width="90" height="115" loading="lazy" decoding="async" /><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><a className="button button-dark full-button" href="/checkout">CONTINUE TO CHECKOUT <ArrowUpRight size={15}/></a></>}</> : <div className="product-modal-grid"><img className="modal-product-image" src={selectedProduct.image} alt={`${selectedProduct.name} product preview`} width="900" height="1100" decoding="async" /><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2 id="dialog-title">{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><label className="detail-line"><span>SIZE / VARIANT</span><select value={selectedVariantId} onChange={(e) => setSelectedVariantId(e.target.value)} disabled={!selectedProduct.variants?.length}><option value="">Select a size</option>{(selectedProduct.variants || []).map((variant) => <option key={variant.id} value={variant.id} disabled={variant.stock_quantity < 1}>{variant.size} · {variant.color} · {variant.stock_quantity} available</option>)}</select></label><button className="button button-dark full-button" type="button" disabled={!selectedVariantId || ((selectedProduct.variants || []).find((v) => v.id === selectedVariantId)?.price_override ?? selectedProduct.price) == null || !(selectedProduct.variants || []).find((v) => v.id === selectedVariantId)?.stock_quantity} onClick={() => { const variant = selectedProduct.variants.find((v) => v.id === selectedVariantId); const price = variant.price_override ?? selectedProduct.price; const id = `${selectedProduct.id}:${variant.id}`; setBag((current) => { const found = current.find((item) => item.id === id); return found ? current.map((item) => item.id === id ? { ...item, quantity: item.quantity + 1 } : item) : [...current, { id, variant_id: variant.id, name: selectedProduct.name, size: variant.size, color: variant.color, price, image: selectedProduct.image, quantity: 1 }]; }); setSelectedProduct(null); showNotice("Added to your bag."); }}>ADD TO BAG</button><p className="checkout-note">{selectedProduct.price == null ? "Pricing will be announced before release." : "Stock is checked again when you submit your order. Payment arrangements will be confirmed separately."}</p></div></div>}
+          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2 id="dialog-title">SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><img className="bag-thumb" src={item.image} alt="" width="90" height="115" loading="lazy" decoding="async" /><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color} · {item.size}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} disabled={item.stock_quantity != null && item.quantity >= Number(item.stock_quantity)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">You can submit an order request after signing in. Shipping and payment arrangements are confirmed separately.</p><a className="button button-dark full-button" href="/checkout">CONTINUE TO CHECKOUT <ArrowUpRight size={15}/></a></>}</> : <ProductDetailDialog product={selectedProduct} onClose={() => setSelectedProduct(null)} onAddToBag={addToBag} />}
         </div>
       </div>}
 
