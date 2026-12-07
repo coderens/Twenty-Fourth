@@ -23,7 +23,7 @@ const priceLabel = (product) => {
   return `${formatPrice(product.priceMin)} — ${formatPrice(product.priceMax)}`;
 };
 
-function CampaignPoster({ image, number, title, accent, note, className = "" }) {
+function CampaignPoster({ image, number, title, accent, note, className = "", href = "#shop", action = "EXPLORE" }) {
   return (
     <article className={`noir-poster ${className}`}>
       <div className="noir-poster-image" role="img" aria-label={`Campaign photograph ${number}: ${note}`} style={{ backgroundImage: `url("${image}")` }}/>
@@ -42,6 +42,7 @@ function CampaignPoster({ image, number, title, accent, note, className = "" }) 
         {accent && <b>{accent}</b>}
       </div>
       <div className="noir-poster-code"><span>24 / {number}</span><span>PHILIPPINES · 001</span></div>
+      <a className="noir-poster-action" href={href}>{action} <ArrowUpRight size={13}/></a>
     </article>
   );
 }
@@ -191,23 +192,38 @@ export default function NoirCampaignExperience({
   return (
     <div className="noir-experience">
       <div className="noir-microbar">
-        <span>INDEPENDENT STREETWEAR / PHILIPPINES</span>
-        <span className="noir-microbar-center">VINTAGE CHARACTER. MODERN IDENTITY.</span>
-        <span>EST. TWENTY—FOURTH®</span>
+        <span>INDEPENDENT CLOTHING LABEL / PHILIPPINES</span>
+        <span className="noir-microbar-center">STREETWEAR · VINTAGE · LIFESTYLE</span>
+        <span>EST. 2024 / TWENTY—FOURTH®</span>
       </div>
+
+      <nav className="noir-topnav" aria-label="Main navigation">
+        <a className="noir-topnav-logo" href="#campaign"><span aria-hidden="true">✳</span><b>TWENTY—FOURTH<sup>®</sup></b></a>
+        <div className="noir-topnav-links">
+          <a href="#shop">SHOP</a>
+          <a href="#drops">DROPS</a>
+          <a href="#journal">JOURNAL</a>
+          <a href="#identity">ABOUT</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div className="noir-topnav-actions">
+          <a href="/account">ACCOUNT <ArrowUpRight size={13}/></a>
+          <button type="button" onClick={onBagOpen}>BAG <ArrowUpRight size={13}/></button>
+          <button type="button" className="noir-topnav-menu" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu size={18}/></button>
+        </div>
+      </nav>
 
       <section className="noir-hero" id="campaign" ref={heroRef}>
         <div className="noir-hero-bg-type" aria-hidden="true">24</div>
         <div className="noir-hero-copy">
-          <div className="noir-index-line noir-reveal"><span className="noir-live-dot"/> CAMPAIGN 001 / THE EVERYDAY ARCHIVE</div>
+          <div className="noir-index-line noir-reveal"><span className="noir-live-dot"/> EST. 2024 / STREETWEAR · VINTAGE · LIFESTYLE</div>
           <h1 className="noir-display noir-reveal">
-            <span>VINTAGE</span>
-            <em>CHARACTER.</em>
-            <span>MODERN</span>
-            <span className="noir-outline">IDENTITY.</span>
+            <span>TWENTY—</span>
+            <span className="noir-outline">FOURTH<sup>®</sup></span>
           </h1>
+          <div className="noir-hero-category noir-reveal">STREETWEAR / VINTAGE / LIFESTYLE</div>
           <div className="noir-hero-bottom noir-reveal">
-            <p>Made for the everyday.<br/>Defined by the way you wear it.</p>
+            <p>More than just clothes.<br/>It's a lifestyle.</p>
             <button type="button" className="noir-circle-arrow" onClick={() => scrollTo("shop")} aria-label="Explore the collection"><ArrowDownRight size={23}/></button>
           </div>
           <div className="noir-hero-foot"><span>MANILA / PH</span><span>CORE 001 — FIRST RELEASE</span></div>
@@ -216,7 +232,8 @@ export default function NoirCampaignExperience({
         <div className="noir-hero-art">
           <div className="noir-hero-image" style={{ backgroundImage: `url("${featured?.image || campaignImages[0]}")` }}/>
           <div className="noir-image-contrast"/>
-          <div className="noir-art-word" aria-hidden="true">TWENTY<br/>FOURTH</div>
+          <div className="noir-art-word" aria-hidden="true">24</div>
+          <div className="noir-hero-script" aria-hidden="true">Twenty<br/>Fourth</div>
           <div className="noir-orbit noir-orbit-one" aria-hidden="true"/>
           <div className="noir-orbit noir-orbit-two" aria-hidden="true"/>
           <div className="noir-orbit noir-orbit-three" aria-hidden="true"/>
@@ -241,15 +258,15 @@ export default function NoirCampaignExperience({
 
       <section className="noir-campaign" id="drops">
         <div className="noir-section-heading noir-reveal">
-          <span>01 / STREET STYLE CAMPAIGN</span>
-          <span>THREE STUDIES / ONE POINT OF VIEW</span>
+          <span>01 / EXPLORE TWENTY—FOURTH</span>
+          <span>THE DROP · THE COLLECTION · THE JOURNAL</span>
         </div>
         <div className="noir-poster-grid">
-          <CampaignPoster image={posterImages[0]} number="001" title={<>ROOTED IN<br/>THE STREETS.</>} accent="TWENTY—FOURTH®" note="THE EVERYDAY FORM" className="noir-poster-tall noir-reveal"/>
-          <CampaignPoster image={posterImages[1]} number="002" title={<>MADE FOR<br/>MOVEMENT.</>} accent="CORE / 001" note="FORM & FUNCTION" className="noir-poster-lime noir-reveal"/>
-          <CampaignPoster image={posterImages[2]} number="003" title={<>OWN YOUR<br/>IDENTITY.</>} accent="VINTAGE / MODERN" note="PERSONAL UNIFORM" className="noir-poster-light noir-reveal"/>
+          <CampaignPoster image={posterImages[0]} number="001" title={<>THE<br/>DROP.</>} accent="NEW RELEASES / 2024" note="FRESH FROM THE ARCHIVE" href="#shop" action="SHOP THE DROP" className="noir-poster-tall noir-reveal"/>
+          <CampaignPoster image={posterImages[1]} number="002" title={<>OUR<br/>COLLECTION.</>} accent="EVERYDAY ESSENTIALS" note="PIECES FOR YOUR ROTATION" href="#shop" action="SHOP NOW" className="noir-poster-lime noir-reveal"/>
+          <CampaignPoster image={posterImages[2]} number="003" title={<>THE<br/>JOURNAL.</>} accent="PEOPLE / PLACES / CULTURE" note="A LOOK INTO OUR WORLD" href="#journal" action="READ MORE" className="noir-poster-light noir-reveal"/>
         </div>
-        <div className="noir-campaign-bottom"><span>ART DIRECTION / TWENTY—FOURTH®</span><span>01 — 03 / CAMPAIGN SERIES</span></div>
+        <div className="noir-campaign-bottom"><span>TWENTY—FOURTH® / INDEPENDENT STREETWEAR</span><span>01 — 03 / BRAND EXPERIENCE</span></div>
       </section>
 
       <section className="noir-identity" id="identity">
