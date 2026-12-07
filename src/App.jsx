@@ -230,7 +230,7 @@ function App() {
         </section>
 
         <section className="shop-section section-pad" id="shop">
-          <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>CORE <em>001.</em></h2></div><p className="section-heading-note">Core essentials and vintage-inspired pieces.<br/>One direction, made for everyday wear.</p></div>
+          <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>THE FIRST <em>DROP.</em></h2></div><p className="section-heading-note">Core essentials and vintage-inspired pieces.<br/>One direction, made for everyday wear.</p></div>
           <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">0{visibleProducts.length} PIECES · PREVIEW</span></div>
           <div className="product-grid">
             {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
@@ -246,7 +246,7 @@ function App() {
 
         <section className="campaign-section" id="journal">
           <div className="campaign-image" data-reveal><div className="campaign-image-inner"/></div>
-          <div className="campaign-copy" data-reveal><p className="eyebrow">THE MODERN ROUTINE / CAMPAIGN 001</p><h2>MADE FOR<br/><em>THE EVERYDAY.</em></h2><p>For the people moving between work, creativity, and city life. Vintage character, modern identity, and pieces made to feel natural in your daily rotation.</p><a className="button button-light" href="#newsletter">READ OUR NOTES <ArrowUpRight size={15}/></a><span className="campaign-number">24—001</span></div>
+          <div className="campaign-copy" data-reveal><p className="eyebrow">THE MODERN ROUTINE / CAMPAIGN 001</p><h2>MADE FOR<br/><em>THE EVERYDAY.</em></h2><p>For the people moving between work, creativity, and city life. Vintage character, modern identity, and pieces made to feel natural in your daily rotation.</p><a className="button button-light" href="#newsletter">GET DROP UPDATES <ArrowUpRight size={15}/></a><span className="campaign-number">24—001</span></div>
         </section>
 
         <section className="values-section section-pad">
