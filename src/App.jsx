@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "./lib/supabase";
 import AccountPage from "./pages/AccountPage";
 import AdminPage from "./pages/AdminPage";
 import CheckoutPage from "./pages/CheckoutPage";
+import CheckoutPage from "./pages/CheckoutPage";
 
 gsap.registerPlugin(ScrollTrigger);
 
