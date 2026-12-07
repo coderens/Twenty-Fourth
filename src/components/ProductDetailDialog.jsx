@@ -154,7 +154,7 @@ export default function ProductDetailDialog({ product, onClose, onAddToBag }) {
                     aria-label={`${variant.size}, ${available ? "available" : "sold out"}`}
                   >
                     {variant.size}
-                    {!available && <span className="sr-only">Sold out</span>}
+                    {!available && <small className="product-size-soldout">SOLD OUT</small>}
                   </button>
                 );
               })}
@@ -182,7 +182,7 @@ export default function ProductDetailDialog({ product, onClose, onAddToBag }) {
             ? canAdd
               ? <>ADD TO BAG <span>{money(selectedPrice)}</span><ArrowUpRight size={16} /></>
               : hasPrice ? "SOLD OUT" : "PRICE NOT AVAILABLE"
-            : "SELECT A SIZE"}
+            : colorVariants.length ? "SELECT A SIZE" : "SIZES NOT AVAILABLE"}
         </button>
 
         <p className="product-order-note">
