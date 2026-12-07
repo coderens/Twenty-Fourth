@@ -14,6 +14,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 const money = (amount) => amount == null ? "PRICE TBA" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
 
+const productPriceLabel = (product) => {
+  if (product.priceMin == null) return "PRICE TBA";
+  if (product.priceMin === product.priceMax) return money(product.priceMin);
+  return `${money(product.priceMin)} – ${money(product.priceMax)}`;
+};
+
 function Storefront() {
   const [bag, setBag] = useState(() => {
     try {
@@ -39,7 +45,14 @@ function Storefront() {
   const previousFocusRef = useRef(null);
   const noticeTimerRef = useRef(null);
 
-  const visibleProducts = useMemo(() => activeFilter === "ALL" ? catalogProducts : catalogProducts.filter((p) => p.category === activeFilter), [activeFilter, catalogProducts]);
+  const collectionFilters = useMemo(
+    () => ["ALL", ...Array.from(new Set(catalogProducts.map((product) => product.category))).sort((a, b) => a.localeCompare(b))],
+    [catalogProducts]
+  );
+  const visibleProducts = useMemo(
+    () => activeFilter === "ALL" ? catalogProducts : catalogProducts.filter((product) => product.category === activeFilter),
+    [activeFilter, catalogProducts]
+  );
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
   const bagTotal = bag.some((item) => item.price == null) ? null : bag.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -61,19 +74,37 @@ function Storefront() {
         setCatalogProducts(rows.map((product) => {
           const images = product.product_images || [];
           const variants = product.product_variants || [];
+          const collection = String(product.collection || "CORE").trim().toUpperCase();
+          const category = collection === "CORE" ? "CORE 001" : collection.replace(/[_-]+/g, " ");
+          const variantPrices = variants
+            .map((variant) => variant.price_override == null ? product.price : Number(variant.price_override))
+            .filter((price) => price != null && Number.isFinite(Number(price)) && Number(price) >= 0)
+            .map(Number);
+          const basePrice = product.price == null ? null : Number(product.price);
+          const prices = variantPrices.length
+            ? variantPrices
+            : basePrice != null && Number.isFinite(basePrice) && basePrice >= 0 ? [basePrice] : [];
+          const colors = [...new Set(variants.map((variant) => String(variant.color || "").trim()).filter(Boolean))];
+          const availableSizes = variants.filter((variant) => Number(variant.stock_quantity || 0) > 0).length;
+
           return {
             id: product.id,
             name: product.name,
-            category: product.collection === "VINTAGE" ? "VINTAGE" : "CORE 001",
-            price: product.price == null ? null : Number(product.price),
-            color: variants[0]?.color || "See available variants",
-            tag: product.collection || "CORE",
+            category,
+            price: basePrice,
+            priceMin: prices.length ? Math.min(...prices) : null,
+            priceMax: prices.length ? Math.max(...prices) : null,
+            color: colors[0] || "See available variants",
+            colorLabel: colors.length > 2 ? `${colors.slice(0, 2).join(" · ")} +${colors.length - 2}` : colors.join(" · ") || "Color details coming soon",
+            tag: collection,
             image: images[0]?.public_url || "",
             images: images.map((entry) => ({
               ...entry,
               alt_text: entry.alt_text || product.name
             })),
             variants,
+            availableSizes,
+            soldOut: variants.length > 0 && availableSizes === 0,
             description: product.description || ""
           };
         }));
@@ -311,17 +342,19 @@ function Storefront() {
 
         <section className="shop-section section-pad" id="shop">
           <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>THE FIRST <em>DROP.</em></h2></div><p className="section-heading-note">Core essentials and vintage-inspired pieces.<br/>One direction, made for everyday wear.</p></div>
-          <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">{catalogLoading ? "LOADING COLLECTION…" : `${visibleProducts.length} PIECES · LIVE CATALOG`}</span></div>
+          <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{collectionFilters.map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">{catalogLoading ? "LOADING COLLECTION…" : `${visibleProducts.length} PIECES · LIVE CATALOG`}</span></div>
           {catalogError && <div className="catalog-state" role="alert"><p>THE COLLECTION COULDN'T LOAD.</p><span>{catalogError}</span><button type="button" className="underlined-link" onClick={() => { setCatalogLoading(true); setCatalogError(""); setCatalogAttempt((attempt) => attempt + 1); }}>TRY AGAIN <ArrowRight size={14}/></button></div>}
           {!catalogLoading && !catalogError && visibleProducts.length === 0 && <div className="catalog-state" role="status"><p>{catalogProducts.length ? "NO PIECES IN THIS COLLECTION YET." : "THE FIRST DROP IS IN PREPARATION."}</p><span>{catalogProducts.length ? "Try another collection filter." : "New pieces will appear here when the collection is ready."}</span>{activeFilter !== "ALL" && <button type="button" className="underlined-link" onClick={() => setActiveFilter("ALL")}>VIEW ALL PIECES <ArrowRight size={14}/></button>}</div>}
           <div className="product-grid" aria-live="polite" aria-busy={catalogLoading}>
             {catalogLoading && Array.from({ length: 3 }).map((_, index) => <div className="product-skeleton" key={index} aria-hidden="true"><div className="product-skeleton-image"/><div className="product-skeleton-line"/><div className="product-skeleton-line short"/></div>)}
             {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
               <button className="product-image-button" onClick={() => setSelectedProduct(product)} aria-label={`View ${product.name}`}>
-                {product.image ? <img className="product-image" src={product.image} alt={`${product.name} in ${product.color}`} width="1000" height="1300" loading="lazy" decoding="async" /> : <span className="product-image" aria-label="Product image coming soon" />}
-                <span className="product-tag">{product.tag}</span><span className="quick-view">QUICK VIEW <ArrowUpRight size={14}/></span>
+                {product.image ? <img className="product-image" src={product.image} alt={`${product.name} in ${product.color}`} width="1000" height="1300" loading="lazy" decoding="async" /> : <span className="product-image product-image-placeholder" aria-label="Product image coming soon"><strong>24</strong><span>TWENTY—FOURTH®</span><small>PRODUCT PHOTOGRAPHY COMING SOON</small></span>}
+                <span className="product-tag">{product.tag}</span>
+                {product.soldOut && <span className="product-availability product-availability-sold">SOLD OUT</span>}
+                <span className="quick-view">QUICK VIEW <ArrowUpRight size={14}/></span>
               </button>
-              <div className="product-info"><div><p className="product-category">{product.category} / 0{index + 1}</p><h3>{product.name}</h3><p className="product-color">{product.color}</p></div><span className="product-price">{money(product.price)}</span></div>
+              <div className="product-info"><div><p className="product-category">{product.category} / 0{index + 1}</p><h3>{product.name}</h3><p className="product-color">{product.colorLabel}</p></div><span className="product-price">{productPriceLabel(product)}</span></div>
             </article>)}
           </div>
           <div className="shop-bottom" data-reveal><span>DESIGNED FOR DAILY ROTATION.</span><a href="#newsletter" className="underlined-link">GET DROP UPDATES <ArrowUpRight size={14}/></a></div>
@@ -377,7 +410,7 @@ function Storefront() {
 
         <section className="newsletter-section section-pad" id="newsletter">
           <div className="newsletter-top" data-reveal><p className="eyebrow">STAY IN THE LOOP</p><span>THE 24 DISPATCH / 001</span></div>
-          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">JOIN THE LIST FOR RELEASE NEWS. EMAIL DISPATCH BEGINS AT LAUNCH.</span></div></div>
+          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>Join the dispatch list for new releases, campaign notes, and brand updates from Twenty-Fourth.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">YOUR EMAIL IS SAVED TO THE DISPATCH LIST. EMAIL UPDATES BEGIN AT LAUNCH.</span></div></div>
         </section>
       </main>
 

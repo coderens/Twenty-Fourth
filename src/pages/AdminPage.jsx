@@ -46,8 +46,37 @@ export default function AdminPage() {
   }catch(err){setMessage(err.message||"Could not save product.");}finally{setBusy(false);}
  }
  async function publish(product){
-  const {error}=await supabase.from("products").update({status:product.status==="active"?"draft":"active",updated_at:new Date().toISOString()}).eq("id",product.id);
-  setMessage(error?error.message:"Product status updated.");await load();
+  const isCurrentlyActive = product.status === "active";
+  if (!isCurrentlyActive) {
+   const activeVariants = (product.product_variants || []).filter(variant => variant.is_active !== false);
+   const hasValidPrice = product.price != null && Number.isFinite(Number(product.price)) && Number(product.price) > 0;
+   const hasProductImage = (product.product_images || []).length > 0;
+
+   if (!hasValidPrice) {
+    setMessage("This product needs a valid price before it can be published.");
+    return;
+   }
+   if (activeVariants.length === 0) {
+    setMessage("Add at least one active size and color variant before publishing.");
+    return;
+   }
+   if (!hasProductImage) {
+    setMessage("Add at least one product image before publishing.");
+    return;
+   }
+  }
+
+  setBusy(true);
+  try {
+   const {error}=await supabase.from("products").update({status:isCurrentlyActive?"draft":"active",updated_at:new Date().toISOString()}).eq("id",product.id);
+   if (error) throw error;
+   await load();
+   setMessage("Product status updated.");
+  } catch (error) {
+   setMessage(error.message || "Unable to update product status.");
+  } finally {
+   setBusy(false);
+  }
  }
  async function updateOrder(id,status){
   const {error}=await supabase.from("orders").update({status,updated_at:new Date().toISOString()}).eq("id",id);
@@ -74,7 +103,7 @@ export default function AdminPage() {
     <div style={{alignSelf:"end"}}><button style={btn} disabled={busy}>SAVE AS DRAFT</button></div>
    </form>
   </section>
-  <section style={{padding:"24px 0",borderTop:"1px solid #aaa"}}><h2>PRODUCT CATALOG ({products.length})</h2>{products.map(p=><article key={p.id} style={{padding:14,borderBottom:"1px solid #aaa",display:"flex",justifyContent:"space-between",gap:16,flexWrap:"wrap"}}><div><strong>{p.name}</strong><p>{p.collection} · {p.status} · {p.price==null?"Price not set":"₱"+p.price} · {(p.product_variants||[]).length} variant(s)</p>{(p.product_variants||[]).map(v=><small key={v.id} style={{display:"block"}}>{v.sku} · {v.size} · {v.color} · stock {v.stock_quantity}</small>)}</div><button style={btn} onClick={()=>publish(p)}>{p.status==="active"?"UNPUBLISH":"PUBLISH"}</button></article>)}</section>
+  <section style={{padding:"24px 0",borderTop:"1px solid #aaa"}}><h2>PRODUCT CATALOG ({products.length})</h2>{products.map(p=><article key={p.id} style={{padding:14,borderBottom:"1px solid #aaa",display:"flex",justifyContent:"space-between",gap:16,flexWrap:"wrap"}}><div><strong>{p.name}</strong><p>{p.collection} · {p.status} · {p.price==null?"Price not set":"₱"+p.price} · {(p.product_variants||[]).length} variant(s)</p>{(p.product_variants||[]).map(v=><small key={v.id} style={{display:"block"}}>{v.sku} · {v.size} · {v.color} · stock {v.stock_quantity}</small>)}</div><button style={btn} onClick={()=>publish(p)} disabled={busy}>{p.status==="active"?"UNPUBLISH":"PUBLISH"}</button></article>)}</section>
   <section style={{padding:"24px 0",borderTop:"1px solid #aaa"}}><h2>ORDERS ({orders.length})</h2>{orders.length===0?<p>No customer orders yet.</p>:orders.map(o=><article key={o.id} style={{padding:14,borderBottom:"1px solid #aaa"}}><strong>{o.customer_name} · {o.customer_email}</strong><p>{o.id} · {new Date(o.created_at).toLocaleString("en-PH")} · {o.payment_status} · ₱{o.total}</p>{(o.order_items||[]).map((it,i)=><small key={i} style={{display:"block"}}>{it.quantity} × {it.product_name} {it.size||""}</small>)}<label>Order status <select style={{...input,maxWidth:220,marginTop:8}} value={o.status} onChange={e=>updateOrder(o.id,e.target.value)}>{["pending","confirmed","processing","shipped","delivered","cancelled"].map(s=><option key={s}>{s}</option>)}</select></label></article>)}</section>
   <section style={{padding:"24px 0",borderTop:"1px solid #aaa"}}><h2>NEWSLETTER ({subs.length})</h2>{subs.map(s=><p key={s.id}>{s.email} · {s.status} · {new Date(s.subscribed_at).toLocaleDateString("en-PH")}</p>)}</section>
   <p><button style={btn} onClick={load} disabled={busy}>{busy?"REFRESHING…":"REFRESH DATA"}</button></p>
