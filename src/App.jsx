@@ -3,6 +3,11 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, ShoppingBag, Plus, Minus,
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { getActiveProducts } from "./services/catalog";
+import { isSupabaseConfigured } from "./lib/supabase";
+import AccountPage from "./pages/AccountPage";
+import AdminPage from "./pages/AdminPage";
+import CheckoutPage from "./pages/CheckoutPage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,17 +46,21 @@ const products = [
 
 const money = (amount) => amount == null ? "PRICE TBA" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
 
-function App() {
+function Storefront() {
   const [bag, setBag] = useState(() => {
     try {
       const saved = window.localStorage.getItem("twenty-fourth-bag");
       const parsed = saved ? JSON.parse(saved) : [];
-      return Array.isArray(parsed) ? parsed.filter((item) => item && Number.isInteger(item.id) && Number.isInteger(item.quantity) && item.quantity > 0) : [];
+      return Array.isArray(parsed) ? parsed.filter((item) => item && item.id && Number.isInteger(item.quantity) && item.quantity > 0) : [];
     } catch {
       return [];
     }
   });
   const [activeFilter, setActiveFilter] = useState("ALL");
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState("");
+  const [selectedVariantId, setSelectedVariantId] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [email, setEmail] = useState("");
@@ -62,7 +71,7 @@ function App() {
   const previousFocusRef = useRef(null);
   const noticeTimerRef = useRef(null);
 
-  const visibleProducts = useMemo(() => activeFilter === "ALL" ? products : products.filter((p) => p.category === activeFilter), [activeFilter]);
+  const visibleProducts = useMemo(() => activeFilter === "ALL" ? catalogProducts : catalogProducts.filter((p) => p.category === activeFilter), [activeFilter, catalogProducts]);
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
   const bagTotal = bag.some((item) => item.price == null) ? null : bag.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -75,6 +84,34 @@ function App() {
   }, [bag]);
 
   useEffect(() => () => window.clearTimeout(noticeTimerRef.current), []);
+
+  useEffect(() => {
+    let active = true;
+    getActiveProducts()
+      .then((rows) => {
+        if (!active) return;
+        setCatalogProducts(rows.map((product) => {
+          const image = product.product_images?.[0]?.public_url;
+          const variants = product.product_variants || [];
+          return {
+            id: product.id,
+            name: product.name,
+            category: product.collection === "VINTAGE" ? "VINTAGE" : "CORE 001",
+            price: product.price == null ? null : Number(product.price),
+            color: variants[0]?.color || "See available variants",
+            tag: product.collection || "CORE",
+            image,
+            fit: product.description || "Everyday fit",
+            variants,
+            description: product.description || ""
+          };
+        }));
+        setCatalogError("");
+      })
+      .catch((error) => { if (active) setCatalogError(error.message || "Unable to load the collection."); })
+      .finally(() => { if (active) setCatalogLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -194,7 +231,7 @@ function App() {
           <a href="#shop">SHOP</a><a href="#story">OUR STORY</a><a href="#archive">THE ARCHIVE</a><a href="#journal">JOURNAL</a>
         </nav>
         <div className="header-actions">
-          <button className="bag-trigger" onClick={() => setSelectedProduct({ type: "bag" })} aria-label={`Open shopping bag, ${bagCount} items`} aria-haspopup="dialog">BAG <span>({bagCount})</span></button>
+          <a className="bag-trigger" href="/account" aria-label="Customer account">ACCOUNT</a><button className="bag-trigger" onClick={() => setSelectedProduct({ type: "bag" })} aria-label={`Open shopping bag, ${bagCount} items`} aria-haspopup="dialog">BAG <span>({bagCount})</span></button>
           <button className="menu-trigger" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} aria-controls="mobile-menu"><Menu size={21}/></button>
         </div>
       </header>
@@ -231,11 +268,11 @@ function App() {
 
         <section className="shop-section section-pad" id="shop">
           <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>THE FIRST <em>DROP.</em></h2></div><p className="section-heading-note">Core essentials and vintage-inspired pieces.<br/>One direction, made for everyday wear.</p></div>
-          <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">0{visibleProducts.length} PIECES · PREVIEW</span></div>
+          <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">{catalogLoading ? "LOADING COLLECTION…" : `${visibleProducts.length} PIECES · LIVE CATALOG`}</span></div>
           <div className="product-grid">
             {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
-              <button className="product-image-button" onClick={() => setSelectedProduct(product)} aria-label={`View ${product.name}`}>
-                <img className="product-image" src={product.image} alt={`${product.name} in ${product.color}`} width="1000" height="1300" loading="lazy" decoding="async" />
+              <button className="product-image-button" onClick={() => { setSelectedProduct(product); setSelectedVariantId(product.variants?.[0]?.id || ""); }} aria-label={`View ${product.name}`}>
+                {product.image ? <img className="product-image" src={product.image} alt={`${product.name} in ${product.color}`} width="1000" height="1300" loading="lazy" decoding="async" /> : <span className="product-image" aria-label="Product image coming soon" />}
                 <span className="product-tag">{product.tag}</span><span className="quick-view">QUICK VIEW <ArrowUpRight size={14}/></span>
               </button>
               <div className="product-info"><div><p className="product-category">{product.category} / 0{index + 1}</p><h3>{product.name}</h3><p className="product-color">{product.color}</p></div><span className="product-price">{money(product.price)}</span></div>
@@ -303,12 +340,12 @@ function App() {
         <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>VINTAGE CHARACTER. MODERN IDENTITY.</span><a href="#home">BACK TO TOP ↑</a></div>
       </footer>
 
-      {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#archive" onClick={closeMenu}>THE ARCHIVE <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
+      {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#archive" onClick={closeMenu}>THE ARCHIVE <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a><a href="/account" onClick={closeMenu}>ACCOUNT <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
 
       {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
         <div ref={dialogRef} className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
           <button className="modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close"><X/></button>
-          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2 id="dialog-title">SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><img className="bag-thumb" src={item.image} alt="" width="90" height="115" loading="lazy" decoding="async" /><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><button className="button button-dark full-button" onClick={() => showNotice("Checkout is not available in this preview.")}>CHECKOUT <ArrowUpRight size={15}/></button></>}</> : <div className="product-modal-grid"><img className="modal-product-image" src={selectedProduct.image} alt={`${selectedProduct.name} product preview`} width="900" height="1100" decoding="async" /><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2 id="dialog-title">{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><button className="button button-dark full-button" type="button" disabled aria-disabled="true">AVAILABLE AT LAUNCH</button><p className="checkout-note">This is a collection preview. Final pricing, sizes, availability, and ordering will be published before launch.</p></div></div>}
+          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2 id="dialog-title">SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><img className="bag-thumb" src={item.image} alt="" width="90" height="115" loading="lazy" decoding="async" /><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><a className="button button-dark full-button" href="/checkout">CONTINUE TO CHECKOUT <ArrowUpRight size={15}/></a></>}</> : <div className="product-modal-grid"><img className="modal-product-image" src={selectedProduct.image} alt={`${selectedProduct.name} product preview`} width="900" height="1100" decoding="async" /><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2 id="dialog-title">{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><label className="detail-line"><span>SIZE / VARIANT</span><select value={selectedVariantId} onChange={(e) => setSelectedVariantId(e.target.value)} disabled={!selectedProduct.variants?.length}><option value="">Select a size</option>{(selectedProduct.variants || []).map((variant) => <option key={variant.id} value={variant.id} disabled={variant.stock_quantity < 1}>{variant.size} · {variant.color} · {variant.stock_quantity} available</option>)}</select></label><button className="button button-dark full-button" type="button" disabled={!selectedVariantId || selectedProduct.price == null || !(selectedProduct.variants || []).find((v) => v.id === selectedVariantId)?.stock_quantity} onClick={() => { const variant = selectedProduct.variants.find((v) => v.id === selectedVariantId); const price = variant.price_override ?? selectedProduct.price; const id = `${selectedProduct.id}:${variant.id}`; setBag((current) => { const found = current.find((item) => item.id === id); return found ? current.map((item) => item.id === id ? { ...item, quantity: item.quantity + 1 } : item) : [...current, { id, variant_id: variant.id, name: selectedProduct.name, size: variant.size, color: variant.color, price, image: selectedProduct.image, quantity: 1 }]; }); setSelectedProduct(null); showNotice("Added to your bag."); }}>ADD TO BAG</button><p className="checkout-note">{selectedProduct.price == null ? "Pricing will be announced before release." : "Stock is checked again when you submit your order. Payment arrangements will be confirmed separately."}</p></div></div>}
         </div>
       </div>}
 
@@ -318,4 +355,4 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {\n  const path = window.location.pathname.replace(/\\/+$/, "") || "/";\n  if (path === "/account") return <AccountPage />;\n  if (path === "/admin") return <AdminPage />;\n  if (path === "/checkout") return <CheckoutPage />;\n  return <Storefront />;\n}
