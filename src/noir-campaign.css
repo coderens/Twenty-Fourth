@@ -421,3 +421,269 @@
     bottom: max(10px, env(safe-area-inset-bottom));
   }
 }
+
+
+/* Campaign 001 — vintage streetwear / lifestyle art direction */
+.noir-experience {
+  --noir-black: #11100e;
+  --noir-black-2: #1b1915;
+  --noir-paper: #eee8db;
+  --noir-muted: #b4aa98;
+  --noir-gold: #b99a59;
+  --noir-line: rgba(238,232,219,.2);
+  background-color: var(--noir-black);
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(185,154,89,.075), transparent 36%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0, rgba(255,255,255,.012) 1px, transparent 1px, transparent 3px);
+}
+.noir-microbar {
+  min-height: 30px;
+  padding-inline: 3.2%;
+  background: #11100e;
+  color: #c4bbaa;
+}
+.noir-microbar-center { color: var(--noir-gold); }
+.noir-topnav {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 66px;
+  padding: 0 3.2%;
+  border-bottom: 1px solid rgba(238,232,219,.18);
+  background: rgba(17,16,14,.96);
+}
+.noir-topnav-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  color: var(--noir-paper);
+  text-decoration: none;
+  font: 800 13px/1 "Barlow Condensed",sans-serif;
+  letter-spacing: .045em;
+}
+.noir-topnav-logo>span {
+  color: var(--noir-gold);
+  font-size: 23px;
+}
+.noir-topnav-logo sup {
+  margin-left: 2px;
+  color: var(--noir-gold);
+  font: 8px "DM Mono",monospace;
+}
+.noir-topnav-links,.noir-topnav-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px,2.6vw,38px);
+}
+.noir-topnav-links a,.noir-topnav-actions>a,.noir-topnav-actions>button:not(.noir-topnav-menu) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--noir-paper);
+  text-decoration: none;
+  font: 8px "DM Mono",monospace;
+  letter-spacing: .11em;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.noir-topnav-links a:hover,.noir-topnav-actions>a:hover,.noir-topnav-actions>button:hover { color: var(--noir-gold); }
+.noir-topnav-actions { justify-content: flex-end; gap: 20px; }
+.noir-topnav-menu { display: none; }
+.noir-hero {
+  min-height: min(760px, calc(100svh - 96px));
+  grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
+  gap: 20px;
+  padding: 32px 3.2% 28px;
+  background: #11100e;
+}
+.noir-hero:before {
+  background:
+    radial-gradient(ellipse at 79% 15%, rgba(185,154,89,.13), transparent 38%),
+    linear-gradient(105deg, #11100e 0%, #11100e 43%, #201d17 100%);
+}
+.noir-hero-copy { padding-left: 1.5%; }
+.noir-index-line {
+  color: #c5bbaa;
+  font-size: 8px;
+  letter-spacing: .16em;
+}
+.noir-display {
+  margin-top: 40px;
+  font-size: clamp(76px, 9.1vw, 140px);
+  line-height: .79;
+  letter-spacing: -.065em;
+}
+.noir-display span { white-space: nowrap; }
+.noir-display .noir-outline {
+  padding-left: 0;
+  color: var(--noir-paper);
+  -webkit-text-stroke: 0;
+  text-shadow: 2px 2px 0 rgba(185,154,89,.18);
+}
+.noir-display sup {
+  display: inline-block;
+  margin-left: .07em;
+  color: var(--noir-gold);
+  font: 500 .17em "DM Mono",monospace;
+  vertical-align: top;
+  letter-spacing: 0;
+}
+.noir-hero-category {
+  width: max-content;
+  max-width: 100%;
+  margin-top: 24px;
+  padding: 10px 0 9px;
+  border-top: 1px solid rgba(238,232,219,.42);
+  border-bottom: 1px solid rgba(238,232,219,.22);
+  color: var(--noir-gold);
+  font: 8px "DM Mono",monospace;
+  letter-spacing: .2em;
+}
+.noir-hero-bottom {
+  max-width: 440px;
+  margin-top: 31px;
+}
+.noir-hero-bottom p {
+  color: #dfd5c4;
+  font: 500 clamp(14px,1.2vw,17px)/1.55 "DM Sans",sans-serif;
+}
+.noir-hero-foot { margin-top: 47px; }
+.noir-hero-art {
+  min-height: 590px;
+  margin: 0;
+  background: #27231c;
+}
+.noir-hero-image {
+  filter: grayscale(.88) sepia(.18) contrast(1.17) brightness(.72);
+}
+.noir-image-contrast {
+  background:
+    linear-gradient(90deg,rgba(10,9,8,.26),transparent 42%),
+    linear-gradient(0deg,rgba(10,9,8,.76),transparent 54%);
+}
+.noir-art-word {
+  top: auto;
+  bottom: 8%;
+  left: 3%;
+  right: auto;
+  color: rgba(238,232,219,.16);
+  font-size: clamp(150px,23vw,330px);
+  line-height: .7;
+}
+.noir-hero-script {
+  position: absolute;
+  z-index: 3;
+  top: 12%;
+  right: 7%;
+  color: var(--noir-gold);
+  font: italic 500 clamp(34px,5vw,72px)/.78 "Playfair Display",serif;
+  letter-spacing: -.08em;
+  text-align: right;
+  transform: rotate(-9deg);
+  text-shadow: 0 2px 22px rgba(0,0,0,.42);
+}
+.noir-orbit { border-color: rgba(185,154,89,.8); }
+.noir-orbit-two { border-color: rgba(238,232,219,.52); }
+.noir-hero-sticker {
+  border-color: rgba(185,154,89,.86);
+  color: var(--noir-paper);
+  background: rgba(17,16,14,.34);
+}
+.noir-campaign {
+  padding: 72px 3.2% 35px;
+  background: #151411;
+  color: var(--noir-paper);
+}
+.noir-section-heading,.noir-campaign-bottom {
+  border-color: rgba(238,232,219,.23);
+  color: #c5bbaa;
+}
+.noir-poster-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+  align-items: stretch;
+  padding: 24px 0 22px;
+}
+.noir-poster,.noir-poster-tall {
+  aspect-ratio: 1.16;
+}
+.noir-poster-image {
+  filter: grayscale(.88) sepia(.18) contrast(1.13) brightness(.69);
+}
+.noir-poster-shade {
+  background:
+    linear-gradient(0deg,rgba(0,0,0,.86),transparent 68%),
+    linear-gradient(180deg,rgba(0,0,0,.35),transparent 36%);
+}
+.noir-poster-copy h3 {
+  font-size: clamp(32px,4vw,58px);
+  line-height: .84;
+}
+.noir-poster-copy>b { color: var(--noir-gold); }
+.noir-poster-word { color: rgba(238,232,219,.2); }
+.noir-poster-action {
+  position: absolute;
+  z-index: 3;
+  right: 7%;
+  bottom: 6%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--noir-paper);
+  text-decoration: none;
+  font: 7px "DM Mono",monospace;
+  letter-spacing: .13em;
+  transition: color .2s ease, transform .2s ease;
+}
+.noir-poster-action:hover { color: var(--noir-gold); transform: translateX(3px); }
+.noir-poster-code { bottom: 6%; }
+.noir-marquee {
+  border-block: 1px solid rgba(17,16,14,.5);
+  background: var(--noir-gold);
+  color: #15130f;
+}
+.noir-marquee-track span { color: #15130f; }
+.noir-marquee-track b { color: #15130f; }
+.noir-identity-ribbon { background: var(--noir-gold); color: #15130f; }
+.noir-identity-ribbon b { color: rgba(17,16,14,.22); }
+.noir-billboard-photo { filter: grayscale(.88) sepia(.18) contrast(1.15) brightness(.64); }
+.noir-social-tile img { filter: grayscale(.88) sepia(.18) contrast(1.12); }
+.noir-social-note { border-color: rgba(185,154,89,.55); }
+@media (max-width: 1050px) {
+  .noir-topnav { grid-template-columns: 1fr auto; }
+  .noir-topnav-links { gap: 15px; }
+  .noir-topnav-links a { font-size: 7px; }
+  .noir-hero { min-height: 640px; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); }
+  .noir-display { font-size: clamp(68px,8vw,105px); }
+  .noir-hero-art { min-height: 540px; }
+}
+@media (max-width: 700px) {
+  .noir-topnav { min-height: 56px; grid-template-columns: 1fr auto; padding-inline: 5%; }
+  .noir-topnav-links { display: none; }
+  .noir-topnav-actions { gap: 12px; }
+  .noir-topnav-actions>a { display: none; }
+  .noir-topnav-menu { display: inline-grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(238,232,219,.34); background: transparent; color: var(--noir-paper); }
+  .noir-hero { display: flex; flex-direction: column; min-height: 0; padding: 24px 5% 18px; }
+  .noir-hero-copy { padding: 36px 0 24px; }
+  .noir-display { margin-top: 29px; font-size: clamp(68px,14.8vw,106px); }
+  .noir-hero-category { margin-top: 20px; font-size: 7px; letter-spacing: .14em; }
+  .noir-hero-bottom { margin-top: 24px; }
+  .noir-hero-foot { margin-top: 30px; }
+  .noir-hero-art { min-height: 450px; margin: 0; }
+  .noir-hero-script { top: 10%; right: 6%; font-size: clamp(37px,11vw,58px); }
+  .noir-hero-sticker { width: 78px; height: 78px; }
+  .noir-poster-grid { grid-template-columns: 1fr; gap: 12px; padding-block: 20px; }
+  .noir-poster,.noir-poster-tall { aspect-ratio: 1.25; }
+  .noir-poster-copy h3 { font-size: clamp(34px,9vw,48px); }
+  .noir-campaign { padding: 58px 5% 27px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noir-topnav-links a,.noir-topnav-actions>button,.noir-poster-action { transition: none; }
+}
