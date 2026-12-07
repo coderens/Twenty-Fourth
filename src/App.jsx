@@ -191,7 +191,7 @@ function App() {
       <header className="header">
         <a className="wordmark" href="#home" aria-label="Twenty-Fourth home">TWENTY<span>—</span>FOURTH<sup>®</sup></a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#shop">SHOP</a><a href="#story">OUR STORY</a><a href="#journal">JOURNAL</a>
+          <a href="#shop">SHOP</a><a href="#story">OUR STORY</a><a href="#archive">THE ARCHIVE</a><a href="#journal">JOURNAL</a>
         </nav>
         <div className="header-actions">
           <button className="bag-trigger" onClick={() => setSelectedProduct({ type: "bag" })} aria-label={`Open shopping bag, ${bagCount} items`} aria-haspopup="dialog">BAG <span>({bagCount})</span></button>
@@ -249,6 +249,30 @@ function App() {
           <div className="campaign-copy" data-reveal><p className="eyebrow">THE MODERN ROUTINE / CAMPAIGN 001</p><h2>MADE FOR<br/><em>THE EVERYDAY.</em></h2><p>For the people moving between work, creativity, and city life. Vintage character, modern identity, and pieces made to feel natural in your daily rotation.</p><a className="button button-light" href="#newsletter">GET DROP UPDATES <ArrowUpRight size={15}/></a><span className="campaign-number">24—001</span></div>
         </section>
 
+        <section className="archive-section section-pad" id="archive">
+          <div className="section-label" data-reveal><span>THE TWENTY-FOURTH ARCHIVE</span><span>VOL. 001 — THE MODERN ROUTINE</span></div>
+          <div className="archive-heading" data-reveal>
+            <p className="eyebrow">A STUDY IN EVERYDAY UNIFORM</p>
+            <h2>BUILT TO BE<br/><em>WORN IN.</em></h2>
+            <p>Not made for a moment. Made to become part of yours. Explore the details, the silhouettes, and the everyday scenes behind Twenty-Fourth.</p>
+          </div>
+          <div className="archive-grid">
+            <article className="archive-card archive-card-large" data-reveal>
+              <div className="archive-image archive-image-one" role="img" aria-label="Streetwear editorial featuring relaxed everyday styling"/>
+              <div className="archive-card-caption"><span>STUDY 001 / SILHOUETTE</span><strong>THE EVERYDAY FORM</strong></div>
+            </article>
+            <article className="archive-card archive-card-offset" data-reveal>
+              <div className="archive-image archive-image-two" role="img" aria-label="Close-up editorial of garment texture and construction"/>
+              <div className="archive-card-caption"><span>STUDY 002 / DETAIL</span><strong>MADE IN THE DETAILS</strong></div>
+            </article>
+            <article className="archive-card archive-card-third" data-reveal>
+              <div className="archive-image archive-image-three" role="img" aria-label="Urban fashion editorial in a concrete city setting"/>
+              <div className="archive-card-caption"><span>STUDY 003 / MOVEMENT</span><strong>IN YOUR OWN ROUTINE</strong></div>
+            </article>
+          </div>
+          <div className="archive-bottom"><span>TWENTY-FOURTH® — VINTAGE CHARACTER. MODERN IDENTITY.</span><a className="underlined-link" href="#shop">EXPLORE THE COLLECTION <ArrowUpRight size={14}/></a></div>
+        </section>
+
         <section className="values-section section-pad">
           <div className="section-label" data-reveal><span>WHAT WE STAND FOR</span><span>THE 24 STANDARD</span></div>
           <div className="values-grid">
@@ -258,6 +282,16 @@ function App() {
           </div>
         </section>
 
+        <section className="community-section" id="community">
+          <div className="community-copy" data-reveal>
+            <p className="eyebrow">ONE NAME. ONE PRIDE. ONE LEGACY.</p>
+            <h2>MORE THAN<br/><em>WHAT YOU WEAR.</em></h2>
+            <p>Twenty-Fourth is shaped by the people who give each piece its character. A shared point of view, expressed in different ways.</p>
+            <a className="button button-light" href="#newsletter">BE PART OF THE NEXT CHAPTER <ArrowUpRight size={15}/></a>
+          </div>
+          <div className="community-mark" aria-hidden="true"><span>TWENTY</span><strong>24</strong><span>FOURTH®</span></div>
+        </section>
+
         <section className="newsletter-section section-pad" id="newsletter">
           <div className="newsletter-top" data-reveal><p className="eyebrow">STAY IN THE LOOP</p><span>THE 24 DISPATCH / 001</span></div>
           <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">PREVIEW ONLY — EMAIL SERVICE NOT CONNECTED.</span></div></div>
@@ -265,11 +299,11 @@ function App() {
       </main>
 
       <footer className="footer">
-        <div className="footer-main"><div className="footer-brand"><a className="footer-wordmark" href="#home">TWENTY—<br/>FOURTH<sup>®</sup></a><p>VINTAGE CHARACTER.<br/>MODERN IDENTITY.</p></div><div className="footer-links"><div><span className="footer-label">EXPLORE</span><a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#journal">Journal</a></div><div><span className="footer-label">FOLLOW ALONG</span><span className="footer-coming-soon">Social links coming soon</span><span className="footer-coming-soon">Contact details coming soon</span></div></div></div>
+        <div className="footer-main"><div className="footer-brand"><a className="footer-wordmark" href="#home">TWENTY—<br/>FOURTH<sup>®</sup></a><p>VINTAGE CHARACTER.<br/>MODERN IDENTITY.</p></div><div className="footer-links"><div><span className="footer-label">EXPLORE</span><a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#archive">The archive</a><a href="#journal">Journal</a></div><div><span className="footer-label">FOLLOW ALONG</span><a href="#community">Community</a><span className="footer-coming-soon">Social links coming soon</span><span className="footer-coming-soon">Contact details coming soon</span></div></div></div>
         <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>VINTAGE CHARACTER. MODERN IDENTITY.</span><a href="#home">BACK TO TOP ↑</a></div>
       </footer>
 
-      {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
+      {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#archive" onClick={closeMenu}>THE ARCHIVE <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
 
       {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
         <div ref={dialogRef} className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
