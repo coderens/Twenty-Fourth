@@ -389,3 +389,16 @@ body[data-site-theme="light"] .dt-experience { --dt-bg:#e8e4dc; --dt-panel:#ded9
   .dt-tape div,.dt-tape-two div,.dt-ring { animation:none!important; }
   .dt-reveal-words span { opacity:1; filter:none; transform:none; }
 }
+
+/* Final layout and interaction refinements */
+.site-shell { overflow: clip; }
+.site-shell > .floating-bag { display: none !important; }
+.dt-receipt-track { user-select: none; -webkit-user-select: none; }
+.dt-ring-stage { user-select: none; -webkit-user-select: none; }
+@media (min-width:701px) and (max-width:1000px) {
+  .dt-hero-title { font-size:clamp(54px,8.5vw,88px); }
+  .dt-hero-grid { grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr); }
+}
+@media (max-width:380px) {
+  .dt-hero-title { font-size:clamp(42px,13.5vw,52px); }
+}
