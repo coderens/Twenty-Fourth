@@ -9,47 +9,37 @@ gsap.registerPlugin(ScrollTrigger);
 const products = [
   {
     id: 1,
-    name: "Archive Heavyweight Hoodie",
+    name: "Signature Boxy Hoodie",
     category: "CORE 001",
-    price: 1890,
+    price: null,
     color: "Washed Charcoal",
     tag: "CORE",
     image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=85",
-    fit: "Relaxed / heavyweight fleece"
+    fit: "Relaxed fit / dropped shoulders"
   },
   {
     id: 2,
-    name: "Twenty-Fourth Type Tee",
-    category: "CORE 001",
-    price: 890,
-    color: "Vintage Bone",
-    tag: "CORE",
+    name: "Vintage Boxy Graphic Tee",
+    category: "VINTAGE",
+    price: null,
+    color: "Vintage Cream",
+    tag: "VINTAGE",
     image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85",
-    fit: "Boxy / midweight cotton"
+    fit: "Boxy fit / washed finish"
   },
   {
     id: 3,
-    name: "After Hours Graphic Tee",
-    category: "VINTAGE",
-    price: 990,
-    color: "Faded Black",
-    tag: "VINTAGE",
-    image: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=1000&q=85",
-    fit: "Relaxed / garment washed"
-  },
-  {
-    id: 4,
-    name: "Everyday Zip Hoodie",
+    name: "Oversized Everyday Tee",
     category: "CORE 001",
-    price: 1790,
-    color: "Dust Grey",
+    price: null,
+    color: "Concrete Grey",
     tag: "CORE",
-    image: "https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=1000&q=85",
-    fit: "Relaxed / brushed fleece"
+    image: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=1000&q=85",
+    fit: "Oversized fit / clean branding"
   }
 ];
 
-const money = (amount) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
+const money = (amount) => amount == null ? "PRICE TO BE ANNOUNCED" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
 
 function App() {
   const [bag, setBag] = useState([]);
@@ -65,7 +55,7 @@ function App() {
 
   const visibleProducts = useMemo(() => activeFilter === "ALL" ? products : products.filter((p) => p.category === activeFilter), [activeFilter]);
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
-  const bagTotal = bag.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const bagTotal = bag.some((item) => item.price == null) ? null : bag.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
