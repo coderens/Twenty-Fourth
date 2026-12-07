@@ -39,7 +39,7 @@ const products = [
   }
 ];
 
-const money = (amount) => amount == null ? "PRICE TO BE ANNOUNCED" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
+const money = (amount) => amount == null ? "PRICE TBA" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
 
 function App() {
   const [bag, setBag] = useState([]);
