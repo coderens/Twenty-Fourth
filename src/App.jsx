@@ -9,8 +9,9 @@ import AccountPage from "./pages/AccountPage";
 import AdminPage from "./pages/AdminPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import ProductDetailDialog from "./components/ProductDetailDialog";
-import DropTheoryExperience from "./components/DropTheoryExperience";
+import NoirCampaignExperience from "./components/NoirCampaignExperience";
 import "./drop-theory.css";
+import "./noir-campaign.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -300,11 +301,11 @@ function Storefront() {
   return (
     <div className="site-shell" ref={heroRef}>
       <a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
-      <div className="announcement"><span>MADE FOR THE EVERYDAY.</span><span className="announcement-right">PHILIPPINES · REFINED STREET CULTURE</span></div>
+      <div className="announcement"><span>TWENTY—FOURTH® / STREETWEAR CAMPAIGN</span><span className="announcement-right">VINTAGE CHARACTER. MODERN IDENTITY.</span></div>
       <header className="header">
         <a className="wordmark" href="#home" aria-label="Twenty-Fourth home">TWENTY<span>—</span>FOURTH<sup>®</sup></a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#shop">SHOP</a><a href="#drops">DROPS</a><a href="#lookbook">LOOKBOOK</a><a href="#journal">JOURNAL</a>
+          <a href="#shop">SHOP</a><a href="#drops">CAMPAIGN</a><a href="#identity">IDENTITY</a><a href="#journal">JOURNAL</a>
         </nav>
         <div className="header-actions">
           <a className="bag-trigger" href="/account" aria-label="Customer account">ACCOUNT</a><button className="bag-trigger" onClick={() => setSelectedProduct({ type: "bag" })} aria-label={`Open shopping bag, ${bagCount} items`} aria-haspopup="dialog">BAG <span>({bagCount})</span></button>
@@ -313,7 +314,7 @@ function Storefront() {
       </header>
 
       <main id="main-content">
-        <DropTheoryExperience
+        <NoirCampaignExperience
           products={catalogProducts}
           visibleProducts={visibleProducts}
           filters={collectionFilters}
@@ -438,7 +439,7 @@ function Storefront() {
         <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>VINTAGE CHARACTER. MODERN IDENTITY.</span><a href="#home">BACK TO TOP ↑</a></div>
       </footer>
 
-      {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#drops" onClick={closeMenu}>DROPS <MoveUpRight/></a><a href="#lookbook" onClick={closeMenu}>LOOKBOOK <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a><a href="/account" onClick={closeMenu}>ACCOUNT <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
+      {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#drops" onClick={closeMenu}>CAMPAIGN <MoveUpRight/></a><a href="#identity" onClick={closeMenu}>IDENTITY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a><a href="/account" onClick={closeMenu}>ACCOUNT <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
 
       {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
         <div ref={dialogRef} className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal premium-product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
