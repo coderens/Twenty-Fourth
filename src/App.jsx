@@ -370,4 +370,10 @@ function Storefront() {
   );
 }
 
-export default function App() {\n  const path = window.location.pathname.replace(/\\/+$/, "") || "/";\n  if (path === "/account") return <AccountPage />;\n  if (path === "/admin") return <AdminPage />;\n  if (path === "/checkout") return <CheckoutPage />;\n  return <Storefront />;\n}
+export default function App() {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/account") return <AccountPage />;
+  if (path === "/admin") return <AdminPage />;
+  if (path === "/checkout") return <CheckoutPage />;
+  return <Storefront />;
+}
