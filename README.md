@@ -33,3 +33,6 @@ The current storefront includes responsive navigation, collection filtering, pro
 Campaign and product imagery currently uses remote Unsplash image URLs. Replace these with Twenty-Fourth-owned or properly licensed campaign/product photographs before public launch.
 
 © Twenty-Fourth®
+
+## Design and quality workflow
+See [the frontend quality playbook](docs/FRONTEND-QUALITY-PLAYBOOK.md) for design research sources, agent-skill guidance, improvement priorities, and launch checks. Project-specific instructions are in [AGENTS.md](AGENTS.md).
