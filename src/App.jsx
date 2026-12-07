@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, ShoppingBag, Plus, Minus, MoveUpRight } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowRight, ArrowUpRight, X, Plus, Minus } from "lucide-react";
 import Lenis from "lenis";
 import { getActiveProducts } from "./services/catalog";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
@@ -13,7 +11,6 @@ import NoirCampaignExperience from "./components/NoirCampaignExperience";
 import "./drop-theory.css";
 import "./noir-campaign.css";
 
-gsap.registerPlugin(ScrollTrigger);
 
 const money = (amount) => amount == null ? "PRICE TBA" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
 
@@ -38,14 +35,10 @@ function Storefront() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [catalogAttempt, setCatalogAttempt] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
-  const heroRef = useRef(null);
   const dialogRef = useRef(null);
-  const menuRef = useRef(null);
-  const previousFocusRef = useRef(null);
   const noticeTimerRef = useRef(null);
 
   const collectionFilters = useMemo(
@@ -120,69 +113,42 @@ function Storefront() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let lenis;
-    let frame;
-    if (!reducedMotion) {
-      lenis = new Lenis({ duration: 1.05, smoothWheel: true, wheelMultiplier: 0.9 });
-      const raf = (time) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
-      frame = requestAnimationFrame(raf);
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.lagSmoothing(0);
-    }
+    if (reducedMotion) return undefined;
 
-    const context = gsap.context(() => {
-      if (reducedMotion) {
-        gsap.set("[data-reveal], .hero-kicker, .hero-title, .hero-copy, .hero-actions, .hero-photo", { clearProps: "all" });
-        return;
-      }
-      gsap.from(".hero-kicker, .hero-title, .hero-copy, .hero-actions", {
-        y: 28, opacity: 0, duration: 0.85, stagger: 0.1, ease: "power3.out", delay: 0.1
-      });
-      gsap.from(".hero-photo", { scale: 1.045, opacity: 0, duration: 1.25, ease: "power3.out", delay: 0.08 });
-      gsap.utils.toArray("[data-reveal]").forEach((element) => {
-        gsap.from(element, {
-          y: 28, opacity: 0, duration: 0.75, ease: "power2.out",
-          scrollTrigger: { trigger: element, start: "top 90%", once: true }
-        });
-      });
-      gsap.to(".hero-photo", {
-        yPercent: 8, ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
-      });
-    }, heroRef);
+    const lenis = new Lenis({ duration: 0.9, smoothWheel: true, wheelMultiplier: 0.9 });
+    let frame = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      frame = window.requestAnimationFrame(raf);
+    };
+    frame = window.requestAnimationFrame(raf);
 
     return () => {
-      context.revert();
-      if (frame) cancelAnimationFrame(frame);
-      lenis?.destroy();
+      window.cancelAnimationFrame(frame);
+      lenis.destroy();
     };
   }, []);
 
   useEffect(() => {
-    const overlayOpen = Boolean(selectedProduct || menuOpen);
-    const previousOverflow = document.body.style.overflow;
+    if (!selectedProduct) return undefined;
 
-    if (overlayOpen) {
-      previousFocusRef.current = document.activeElement;
-      document.body.style.overflow = "hidden";
-      const activeLayer = selectedProduct ? dialogRef.current : menuRef.current;
-      const firstControl = activeLayer?.querySelector(
-        'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      firstControl?.focus();
-    }
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const firstControl = dialogRef.current?.querySelector(
+      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    firstControl?.focus();
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         setSelectedProduct(null);
-        setMenuOpen(false);
         return;
       }
 
-      if (event.key !== "Tab" || !overlayOpen) return;
-
-      const activeLayer = selectedProduct ? dialogRef.current : menuRef.current;
-      const controls = activeLayer?.querySelectorAll(
+      if (event.key !== "Tab") return;
+      const controls = dialogRef.current?.querySelectorAll(
         'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
       if (!controls?.length) return;
@@ -202,11 +168,9 @@ function Storefront() {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      if (overlayOpen && previousFocusRef.current instanceof HTMLElement) {
-        previousFocusRef.current.focus();
-      }
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
     };
-  }, [selectedProduct, menuOpen]);
+  }, [selectedProduct]);
 
   const showNotice = (message, duration = 2400) => {
     window.clearTimeout(noticeTimerRef.current);
@@ -296,23 +260,10 @@ function Storefront() {
     }
   };
 
-  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <div className="site-shell" ref={heroRef}>
+    <div className="site-shell">
       <a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
-      <div className="announcement"><span>TWENTY—FOURTH® / STREETWEAR CAMPAIGN</span><span className="announcement-right">VINTAGE CHARACTER. MODERN IDENTITY.</span></div>
-      <header className="header">
-        <a className="wordmark" href="#campaign" aria-label="Twenty-Fourth home">TWENTY<span>—</span>FOURTH<sup>®</sup></a>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#shop">SHOP</a><a href="#drops">CAMPAIGN</a><a href="#identity">IDENTITY</a><a href="#journal">JOURNAL</a>
-        </nav>
-        <div className="header-actions">
-          <a className="bag-trigger" href="/account" aria-label="Customer account">ACCOUNT</a><button className="bag-trigger" onClick={() => setSelectedProduct({ type: "bag" })} aria-label={`Open shopping bag, ${bagCount} items`} aria-haspopup="dialog">BAG <span>({bagCount})</span></button>
-          <button className="menu-trigger" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} aria-controls="mobile-menu"><Menu size={21}/></button>
-        </div>
-      </header>
-
       <main id="main-content">
         <NoirCampaignExperience
           products={catalogProducts}
@@ -329,117 +280,7 @@ function Storefront() {
           setEmail={setEmail}
           onSubscribe={subscribe}
         />
-        <div className="dt-legacy-home" aria-hidden="true">
-        <section className="hero" id="home">
-          <div className="hero-copy-wrap">
-            <div className="hero-copy">
-              <p className="eyebrow hero-kicker"><span className="eyebrow-line"/> INDEPENDENT STREETWEAR · MANILA, PH</p>
-              <h1 className="hero-title">VINTAGE<br/><em>CHARACTER.</em><br/>MODERN IDENTITY.</h1>
-              <p className="hero-copy-text">Vintage character. Modern proportions.<br/>Everyday versatility, designed with intention.</p>
-              <div className="hero-actions"><a className="button button-dark" href="#shop">EXPLORE THE DROP <ArrowUpRight size={15}/></a><a className="text-link" href="#story">GET TO KNOW US <ArrowDown size={14}/></a></div>
-            </div>
-            <div className="hero-index"><span>01 / 04</span><span>CORE & VINTAGE — FIRST RELEASE</span></div>
-          </div>
-          <div className="hero-image-wrap">
-            <div className="hero-photo" role="img" aria-label="Editorial streetwear campaign photograph"/>
-            <div className="hero-stamp"><span>TWENTY</span><strong>24</strong><span>FOURTH®</span></div>
-            <div className="image-caption"><span>FIG. 001</span><span>THE EVERYDAY ARCHIVE</span></div>
-          </div>
-          <div className="hero-side-note">ONE NAME. ONE PRIDE. ONE LEGACY.</div>
-        </section>
-
-        <div className="ticker" aria-label="Brand statement"><div className="ticker-track">{Array.from({ length: 4 }).map((_, i) => <span key={i}>BUILT FOR THE EVERYDAY <b>✳</b> WORN YOUR WAY <b>✳</b> TWENTY-FOURTH® <b>✳</b></span>)}</div></div>
-
-        <section className="intro-section section-pad" id="story">
-          <div className="section-label" data-reveal><span>THE POINT OF VIEW</span><span>001 — 024</span></div>
-          <div className="intro-grid">
-            <p className="intro-small" data-reveal>NOT JUST ANOTHER<br/>THING TO WEAR.</p>
-            <h2 data-reveal>Vintage character.<br/><em>Modern identity.</em></h2>
-            <div className="intro-description" data-reveal><p>Twenty-Fourth brings the lasting character of vintage clothing into contemporary streetwear. Washed finishes, considered typography, relaxed shapes, and understated details are reinterpreted for modern everyday wear.</p><a className="underlined-link" href="#journal">MORE ABOUT THE BRAND <ArrowUpRight size={14}/></a></div>
-          </div>
-        </section>
-
-        <section className="shop-section section-pad" id="shop">
-          <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>THE FIRST <em>DROP.</em></h2></div><p className="section-heading-note">Core essentials and vintage-inspired pieces.<br/>One direction, made for everyday wear.</p></div>
-          <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{collectionFilters.map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">{catalogLoading ? "LOADING COLLECTION…" : `${visibleProducts.length} PIECES · LIVE CATALOG`}</span></div>
-          {catalogError && <div className="catalog-state" role="alert"><p>THE COLLECTION COULDN'T LOAD.</p><span>{catalogError}</span><button type="button" className="underlined-link" onClick={() => { setCatalogLoading(true); setCatalogError(""); setCatalogAttempt((attempt) => attempt + 1); }}>TRY AGAIN <ArrowRight size={14}/></button></div>}
-          {!catalogLoading && !catalogError && visibleProducts.length === 0 && <div className="catalog-state" role="status"><p>{catalogProducts.length ? "NO PIECES IN THIS COLLECTION YET." : "THE FIRST DROP IS IN PREPARATION."}</p><span>{catalogProducts.length ? "Try another collection filter." : "New pieces will appear here when the collection is ready."}</span>{activeFilter !== "ALL" && <button type="button" className="underlined-link" onClick={() => setActiveFilter("ALL")}>VIEW ALL PIECES <ArrowRight size={14}/></button>}</div>}
-          <div className="product-grid" aria-live="polite" aria-busy={catalogLoading}>
-            {catalogLoading && Array.from({ length: 3 }).map((_, index) => <div className="product-skeleton" key={index} aria-hidden="true"><div className="product-skeleton-image"/><div className="product-skeleton-line"/><div className="product-skeleton-line short"/></div>)}
-            {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
-              <button className="product-image-button" onClick={() => setSelectedProduct(product)} aria-label={`View ${product.name}`}>
-                {product.image ? <img className="product-image" src={product.image} alt={`${product.name} in ${product.color}`} width="1000" height="1300" loading="lazy" decoding="async" /> : <span className="product-image product-image-placeholder" aria-label="Product image coming soon"><strong>24</strong><span>TWENTY—FOURTH®</span><small>PRODUCT PHOTOGRAPHY COMING SOON</small></span>}
-                <span className="product-tag">{product.tag}</span>
-                {product.soldOut && <span className="product-availability product-availability-sold">SOLD OUT</span>}
-                <span className="quick-view">QUICK VIEW <ArrowUpRight size={14}/></span>
-              </button>
-              <div className="product-info"><div><p className="product-category">{product.category} / 0{index + 1}</p><h3>{product.name}</h3><p className="product-color">{product.colorLabel}</p></div><span className="product-price">{productPriceLabel(product)}</span></div>
-            </article>)}
-          </div>
-          <div className="shop-bottom" data-reveal><span>DESIGNED FOR DAILY ROTATION.</span><a href="#newsletter" className="underlined-link">GET DROP UPDATES <ArrowUpRight size={14}/></a></div>
-        </section>
-
-        <section className="campaign-section" id="journal">
-          <div className="campaign-image" data-reveal><div className="campaign-image-inner"/></div>
-          <div className="campaign-copy" data-reveal><p className="eyebrow">THE MODERN ROUTINE / CAMPAIGN 001</p><h2>MADE FOR<br/><em>THE EVERYDAY.</em></h2><p>For the people moving between work, creativity, and city life. Vintage character, modern identity, and pieces made to feel natural in your daily rotation.</p><a className="button button-light" href="#newsletter">GET DROP UPDATES <ArrowUpRight size={15}/></a><span className="campaign-number">24—001</span></div>
-        </section>
-
-        <section className="archive-section section-pad" id="archive">
-          <div className="section-label" data-reveal><span>THE TWENTY-FOURTH ARCHIVE</span><span>VOL. 001 — THE MODERN ROUTINE</span></div>
-          <div className="archive-heading" data-reveal>
-            <p className="eyebrow">A STUDY IN EVERYDAY UNIFORM</p>
-            <h2>BUILT TO BE<br/><em>WORN IN.</em></h2>
-            <p>Not made for a moment. Made to become part of yours. Explore the details, the silhouettes, and the everyday scenes behind Twenty-Fourth.</p>
-          </div>
-          <div className="archive-grid">
-            <article className="archive-card archive-card-large" data-reveal>
-              <div className="archive-image archive-image-one" role="img" aria-label="Streetwear editorial featuring relaxed everyday styling"/>
-              <div className="archive-card-caption"><span>STUDY 001 / SILHOUETTE</span><strong>THE EVERYDAY FORM</strong></div>
-            </article>
-            <article className="archive-card archive-card-offset" data-reveal>
-              <div className="archive-image archive-image-two" role="img" aria-label="Close-up editorial of garment texture and construction"/>
-              <div className="archive-card-caption"><span>STUDY 002 / DETAIL</span><strong>MADE IN THE DETAILS</strong></div>
-            </article>
-            <article className="archive-card archive-card-third" data-reveal>
-              <div className="archive-image archive-image-three" role="img" aria-label="Urban fashion editorial in a concrete city setting"/>
-              <div className="archive-card-caption"><span>STUDY 003 / MOVEMENT</span><strong>IN YOUR OWN ROUTINE</strong></div>
-            </article>
-          </div>
-          <div className="archive-bottom"><span>TWENTY-FOURTH® — VINTAGE CHARACTER. MODERN IDENTITY.</span><a className="underlined-link" href="#shop">EXPLORE THE COLLECTION <ArrowUpRight size={14}/></a></div>
-        </section>
-
-        <section className="values-section section-pad">
-          <div className="section-label" data-reveal><span>WHAT WE STAND FOR</span><span>THE 24 STANDARD</span></div>
-          <div className="values-grid">
-            <div data-reveal><span className="value-number">01</span><h3>ORIGINALITY<br/><em>WITH INTENT.</em></h3><p>Original artwork and a clear point of view, never borrowed identity.</p></div>
-            <div data-reveal><span className="value-number">02</span><h3>QUALITY<br/><em>IN THE DETAILS.</em></h3><p>Fabric, fit, construction, and finishing deserve equal attention.</p></div>
-            <div data-reveal><span className="value-number">03</span><h3>CUSTOMER<br/><em>TRUST.</em></h3><p>Clear product information and honest communication at every step.</p></div>
-          </div>
-        </section>
-
-        <section className="community-section" id="community">
-          <div className="community-copy" data-reveal>
-            <p className="eyebrow">ONE NAME. ONE PRIDE. ONE LEGACY.</p>
-            <h2>MORE THAN<br/><em>WHAT YOU WEAR.</em></h2>
-            <p>Twenty-Fourth is shaped by the people who give each piece its character. A shared point of view, expressed in different ways.</p>
-            <a className="button button-light" href="#newsletter">BE PART OF THE NEXT CHAPTER <ArrowUpRight size={15}/></a>
-          </div>
-          <div className="community-mark" aria-hidden="true"><span>TWENTY</span><strong>24</strong><span>FOURTH®</span></div>
-        </section>
-
-        <section className="newsletter-section section-pad" id="newsletter">
-          <div className="newsletter-top" data-reveal><p className="eyebrow">STAY IN THE LOOP</p><span>THE 24 DISPATCH / 001</span></div>
-          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>Join the dispatch list for new releases, campaign notes, and brand updates from Twenty-Fourth.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">YOUR EMAIL IS SAVED TO THE DISPATCH LIST. EMAIL UPDATES BEGIN AT LAUNCH.</span></div></div>
-        </section>
-        </div>
       </main>
-
-      <footer className="footer">
-        <div className="footer-main"><div className="footer-brand"><a className="footer-wordmark" href="#home">TWENTY—<br/>FOURTH<sup>®</sup></a><p>VINTAGE CHARACTER.<br/>MODERN IDENTITY.</p></div><div className="footer-links"><div><span className="footer-label">EXPLORE</span><a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#archive">The archive</a><a href="#journal">Journal</a></div><div><span className="footer-label">FOLLOW ALONG</span><a href="#community">Community</a><span className="footer-coming-soon">Social links coming soon</span><span className="footer-coming-soon">Contact details coming soon</span></div></div></div>
-        <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>VINTAGE CHARACTER. MODERN IDENTITY.</span><a href="#home">BACK TO TOP ↑</a></div>
-      </footer>
-
-      {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#drops" onClick={closeMenu}>CAMPAIGN <MoveUpRight/></a><a href="#identity" onClick={closeMenu}>IDENTITY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a><a href="/account" onClick={closeMenu}>ACCOUNT <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
 
       {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
         <div ref={dialogRef} className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal premium-product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
@@ -449,7 +290,6 @@ function Storefront() {
       </div>}
 
       {notice && <div className="toast" role="status">{notice}</div>}
-      <a className="floating-bag" href="#shop" onClick={(e) => { e.preventDefault(); setSelectedProduct({ type: "bag" }); }} aria-label="Open shopping bag"><ShoppingBag size={17}/><span>{bagCount}</span></a>
     </div>
   );
 }
