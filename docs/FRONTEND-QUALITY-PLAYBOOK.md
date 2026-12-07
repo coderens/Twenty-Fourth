@@ -28,9 +28,14 @@ Use these as research and critique references, not as automatic templates:
 | --- | --- | --- |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Yes, when available in the coding environment | Generate/check a coherent design system, responsive patterns, typography, and UX guidance. |
 | [Emil Kowalski skills](https://github.com/emilkowalski/skills) | Yes | Design interactions, decide where motion helps, audit animation quality/performance, and remove unnecessary motion. |
+| [React Bits](https://github.com/DavidHDev/react-bits) | Selectively | Borrow individual text, background, and interaction components only when they improve the brand experience; check dependencies, accessibility, and bundle impact first. |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Yes, when available | Use as a design critique and frontend polish pass for hierarchy, spacing, copy, and visual consistency. |
+| [GSAP](https://gsap.com/) + [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) | Yes, already installed | Keep motion scoped to the page/component, animate transforms and opacity where practical, and clean up contexts/triggers on unmount. |
+| [Lenis](https://github.com/darkroomengineering/lenis) | Selectively, already installed | Keep smooth scrolling optional; disable it for reduced-motion preferences and preserve native scrolling behavior. |
 | [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) | Yes | Apply React best practices, web design/accessibility review, and Vercel performance review when deployment metrics are available. |
 | [Expo skills](https://github.com/expo/skills) | Selectively | Use only if a React Native/Expo companion app is created. Not a direct fit for this React/Vite website. |
 | [SwiftUI Agent Skill](https://github.com/twostraws/SwiftUI-Agent-Skill) | No, not for this website | Reserve for a future native SwiftUI iOS application. |
+| [Font in Logo](https://fontinlogo.com/) | Research only | Explore typographic references; verify font licensing and choose a suitable web font rather than assuming a logo font is available. |
 
 Existing project technologies:
 - React + Vite for the application.
@@ -38,7 +43,7 @@ Existing project technologies:
 - Lenis only when motion preferences allow.
 - Lucide React for consistent interface icons.
 
-Do not add another animation or UI library without a clear requirement and bundle/accessibility review.
+Do not add another animation or UI library without a clear requirement and bundle/accessibility review. Expo skills are not applied to this React/Vite web app; SwiftUI guidance is reserved for a native Apple app.
 
 ## Improvement workflow
 
