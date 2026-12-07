@@ -74,6 +74,7 @@ export default function NoirCampaignExperience({
   onFilterChange = () => {},
   onProductOpen = () => {},
   onBagOpen = () => {},
+  bagCount = 0,
   catalogLoading = false,
   catalogError = "",
   onRetry = () => {},
@@ -83,7 +84,6 @@ export default function NoirCampaignExperience({
 }) {
   const [campaignIndex, setCampaignIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const heroRef = useRef(null);
   const menuRef = useRef(null);
   const productShowcase = useMemo(() => products.filter((product) => product.image).slice(0, 3), [products]);
@@ -111,13 +111,6 @@ export default function NoirCampaignExperience({
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, [products.length, visibleProducts.length]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -183,22 +176,18 @@ export default function NoirCampaignExperience({
     document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   };
 
-  const posterImages = [
-    featured?.image || campaignImages[0],
-    productShowcase[1]?.image || campaignImages[1],
-    productShowcase[2]?.image || campaignImages[2]
-  ];
+  const posterImages = [campaignImages[1], campaignImages[0], campaignImages[2]];
 
   return (
     <div className="noir-experience">
       <div className="noir-microbar">
         <span>INDEPENDENT CLOTHING LABEL / PHILIPPINES</span>
         <span className="noir-microbar-center">STREETWEAR · VINTAGE · LIFESTYLE</span>
-        <span>EST. 2024 / TWENTY—FOURTH®</span>
+        <span>VINTAGE CHARACTER. MODERN IDENTITY.</span>
       </div>
 
       <nav className="noir-topnav" aria-label="Main navigation">
-        <a className="noir-topnav-logo" href="#campaign"><span aria-hidden="true">✳</span><b>TWENTY—FOURTH<sup>®</sup></b></a>
+        <a className="noir-topnav-logo" href="#campaign" aria-label="Twenty-Fourth home"><b>TWENTY—FOURTH<sup>®</sup></b></a>
         <div className="noir-topnav-links">
           <a href="#shop">SHOP</a>
           <a href="#drops">DROPS</a>
@@ -208,7 +197,7 @@ export default function NoirCampaignExperience({
         </div>
         <div className="noir-topnav-actions">
           <a href="/account">ACCOUNT <ArrowUpRight size={13}/></a>
-          <button type="button" onClick={onBagOpen}>BAG <ArrowUpRight size={13}/></button>
+          <button type="button" onClick={onBagOpen}>BAG ({bagCount}) <ArrowUpRight size={13}/></button>
           <button type="button" className="noir-topnav-menu" onClick={() => setMenuOpen(true)} aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="noir-navigation"><Menu size={18}/></button>
         </div>
       </nav>
@@ -216,21 +205,24 @@ export default function NoirCampaignExperience({
       <section className="noir-hero" id="campaign" ref={heroRef}>
         <div className="noir-hero-bg-type" aria-hidden="true">24</div>
         <div className="noir-hero-copy">
-          <div className="noir-index-line noir-reveal"><span className="noir-live-dot"/> EST. 2024 / STREETWEAR · VINTAGE · LIFESTYLE</div>
+          <div className="noir-index-line noir-reveal"><span className="noir-live-dot"/> THE EVERYDAY ARCHIVE / CAMPAIGN 001</div>
           <h1 className="noir-display noir-reveal">
             <span>TWENTY—</span>
             <span className="noir-outline">FOURTH<sup>®</sup></span>
           </h1>
           <div className="noir-hero-category noir-reveal">STREETWEAR / VINTAGE / LIFESTYLE</div>
           <div className="noir-hero-bottom noir-reveal">
-            <p>More than just clothes.<br/>It's a lifestyle.</p>
-            <button type="button" className="noir-circle-arrow" onClick={() => scrollTo("shop")} aria-label="Explore the collection"><ArrowDownRight size={23}/></button>
+            <div className="noir-hero-message">
+              <p>More than just clothes.<br/><strong>It's a lifestyle.</strong></p>
+              <a className="noir-hero-cta" href="#shop">SHOP THE COLLECTION <ArrowUpRight size={15}/></a>
+            </div>
+            <button type="button" className="noir-circle-arrow" onClick={() => scrollTo("drops")} aria-label="Explore the campaign"><ArrowDownRight size={23}/></button>
           </div>
           <div className="noir-hero-foot"><span>MANILA / PH</span><span>CORE 001 — FIRST RELEASE</span></div>
         </div>
 
         <div className="noir-hero-art">
-          <div className="noir-hero-image" style={{ backgroundImage: `url("${featured?.image || campaignImages[0]}")` }}/>
+          <div className="noir-hero-image" style={{ backgroundImage: `url("${featured?.image || campaignImages[1]}")` }}/>
           <div className="noir-image-contrast"/>
           <div className="noir-art-word" aria-hidden="true">24</div>
           <div className="noir-hero-script" aria-hidden="true">Twenty<br/>Fourth</div>
@@ -365,7 +357,6 @@ export default function NoirCampaignExperience({
       </footer>
 
       {menuOpen && <div ref={menuRef} className="noir-menu" id="noir-navigation" role="dialog" aria-modal="true" aria-label="Main navigation"><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={23}/></button><span>TWENTY—FOURTH® / NAVIGATION</span>{[["SHOP","shop"],["CAMPAIGN","drops"],["LOOKBOOK","lookbook"],["IDENTITY","identity"],["JOURNAL","journal"],["DISPATCH","dispatch"]].map(([label,id],index)=><button type="button" key={id} onClick={() => scrollTo(id)}><small>0{index+1}</small>{label}<ArrowUpRight size={20}/></button>)}<a href="/account">ACCOUNT <ArrowUpRight size={18}/></a></div>}
-      <button type="button" className={`noir-menu-trigger ${scrolled ? "is-visible" : ""}`} onClick={() => setMenuOpen(true)} aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="noir-navigation"><Menu size={18}/><span>MENU</span></button>
     </div>
   );
 }
