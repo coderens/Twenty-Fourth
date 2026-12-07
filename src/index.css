@@ -291,3 +291,90 @@ section[id] {
 
 /* Condensed editorial display typography */
 .archive-heading h2,.community-copy h2 { font-family: "Barlow Condensed", "DM Sans", sans-serif; font-weight: 700; letter-spacing: -.045em; }
+
+
+/* DROP THEORY–informed direction: kinetic editorial streetwear, expressed in Twenty-Fourth's own identity. */
+.announcement{height:32px;background:#111;color:#e8e4dc;letter-spacing:.16em}
+.header{height:84px;background:#e8e4dc}
+.wordmark{font-size:20px;letter-spacing:-.09em}
+.desktop-nav{gap:clamp(18px,2.8vw,42px)}
+.desktop-nav a,.bag-trigger{font-size:9px;letter-spacing:.14em}
+.hero{display:block;min-height:min(850px,calc(100svh - 116px));background:#171717;color:#e8e4dc;isolation:isolate}
+.hero-image-wrap{position:absolute;inset:0;min-height:0;z-index:-1;background:#24231f}
+.hero-photo{inset:0;background-image:linear-gradient(90deg,rgba(13,13,12,.84) 0%,rgba(13,13,12,.57) 42%,rgba(13,13,12,.08) 100%),linear-gradient(0deg,rgba(13,13,12,.32),transparent 45%),url("https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=2000&q=90");background-position:center 42%;filter:saturate(.7);transform:scale(1.02)}
+.hero-copy-wrap{min-height:min(850px,calc(100svh - 116px));width:min(100%,1440px);margin:0 auto;padding:clamp(76px,9vw,132px) 9% 34px;justify-content:center}
+.hero-copy{max-width:900px}
+.hero-kicker{color:#d0c5ad}
+.hero h1{font-family:"Barlow Condensed","DM Sans",sans-serif;font-size:clamp(76px,11.5vw,166px);line-height:.79;letter-spacing:-.055em;font-weight:700;margin:36px 0 30px;text-transform:uppercase}
+.hero h1 em{font-family:"Barlow Condensed","DM Sans",sans-serif;color:#c1a875;font-style:normal;font-weight:700;letter-spacing:-.055em}
+.hero-copy-text{font-size:clamp(13px,1.1vw,16px);line-height:1.8;color:rgba(232,228,220,.78)}
+.hero-actions{margin-top:38px}
+.hero-index{width:min(100%,1120px);margin-top:clamp(50px,8vh,100px);border-color:rgba(232,228,220,.3);color:rgba(232,228,220,.65)}
+.hero-side-note{color:#d6c7a5;right:3%;font-size:8px}
+.hero-stamp{border-color:rgba(232,228,220,.7);background:rgba(20,20,18,.12);backdrop-filter:blur(4px)}
+.image-caption{font-size:8px;letter-spacing:.16em}
+.ticker{height:56px;background:#b49a62}
+.ticker-track span{font-size:10px;letter-spacing:.2em}
+.intro-section{padding-top:clamp(90px,11vw,150px);padding-bottom:clamp(95px,12vw,165px)}
+.intro-grid h2,.section-heading h2,.campaign-copy h2{font-family:"Barlow Condensed","DM Sans",sans-serif;font-weight:700;letter-spacing:-.045em}
+.intro-grid h2{font-size:clamp(54px,7vw,98px);line-height:.94}
+.shop-section{background:#171717;color:#e8e4dc;padding-top:clamp(85px,10vw,135px);padding-bottom:clamp(85px,10vw,130px)}
+.shop-section .eyebrow,.shop-section .section-heading-note,.shop-section .product-category,.shop-section .product-color,.shop-section .product-count,.shop-section .shop-bottom{color:#aaa398}
+.shop-section .section-heading h2{font-size:clamp(66px,9vw,124px);line-height:.82}
+.shop-section .section-heading h2 em{color:#b49a62}
+.shop-section .shop-toolbar{border-color:rgba(232,228,220,.24)}
+.shop-section .filter{color:#9d988e}
+.shop-section .filter.active{color:#e8e4dc;border-color:#b49a62}
+.shop-section .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
+.shop-section .product-image-button{background:#34322d;aspect-ratio:.79}
+.shop-section .product-image{filter:saturate(.68) contrast(1.03)}
+.shop-section .product-tag{background:#e8e4dc;color:#171717}
+.shop-section .quick-view{background:#b49a62;color:#171717}
+.shop-section .product-info h3{font-size:clamp(12px,1.1vw,15px);color:#e8e4dc}
+.shop-section .product-price{color:#e8e4dc}
+.shop-section .shop-bottom{border-color:rgba(232,228,220,.24)}
+.shop-section .underlined-link{color:#e8e4dc}
+.campaign-section{grid-template-columns:1fr 1fr}
+.campaign-copy h2{font-size:clamp(58px,7vw,100px)}
+.archive-section{background:#e8e4dc}
+.archive-heading h2{font-size:clamp(72px,10vw,132px)}
+.community-section{background:#111}
+.newsletter-section{background:#d9d4c9}
+.footer{background:#111}
+.product-modal,.bag-panel{border-radius:0}
+@media(max-width:900px){
+ .hero,.hero-copy-wrap{min-height:760px}
+ .hero-copy-wrap{padding-left:7%;padding-right:7%}
+ .hero h1{font-size:clamp(76px,13vw,122px)}
+ .shop-section .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .announcement{padding:0 5%;font-size:7px;letter-spacing:.1em}
+ .header{height:68px;padding:0 5%}
+ .hero,.hero-copy-wrap{min-height:720px}
+ .hero-photo{background-position:58% center;background-image:linear-gradient(90deg,rgba(13,13,12,.78),rgba(13,13,12,.35)),linear-gradient(0deg,rgba(13,13,12,.4),transparent 65%),url("https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=85")}
+ .hero-copy-wrap{padding:90px 7% 26px;justify-content:center}
+ .hero h1{font-size:clamp(68px,15.5vw,100px);margin:28px 0 22px}
+ .hero-copy-text br{display:none}
+ .hero-actions{align-items:flex-start;flex-direction:column;gap:18px;margin-top:28px}
+ .hero-index{margin-top:55px;gap:16px;font-size:7px}
+ .hero-side-note{display:none}
+ .hero-stamp{width:82px;height:82px;right:6%;top:7%}
+ .hero-stamp strong{font-size:32px}
+ .ticker{height:48px}
+ .intro-grid{grid-template-columns:1fr;gap:22px}
+ .intro-grid h2{font-size:clamp(52px,13vw,76px)}
+ .intro-description{max-width:480px}
+ .shop-section .section-heading{align-items:flex-start;flex-direction:column;gap:20px}
+ .shop-section .section-heading h2{font-size:clamp(62px,15vw,90px)}
+ .shop-section .shop-toolbar{align-items:flex-start;flex-direction:column;gap:17px;margin-top:35px}
+ .shop-section .filters{gap:18px;flex-wrap:wrap}
+ .shop-section .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 11px}
+ .shop-section .product-info{flex-direction:column;gap:7px}
+ .shop-section .product-price{padding-top:0}
+ .campaign-section{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .ticker-track{animation:none}
+ .hero-photo,.product-image,.archive-image{transition:none}
+}
