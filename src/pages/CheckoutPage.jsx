@@ -19,14 +19,16 @@ export default function CheckoutPage(){
    if(!session){setMessage("Please sign in before placing an order.");return;}
    if(!bag.length){setMessage("Your bag is empty.");return;}
    if(bag.some(item=>!item.variant_id)){setMessage("One or more items are missing a selected size. Return to the store and select a size again.");return;}
-   const {data,error}=await supabase.rpc("place_customer_order",{
-    p_items:bag.map(item=>({variant_id:item.variant_id,quantity:item.quantity})),
-    p_customer_name:form.name,p_customer_phone:form.phone,p_address_line1:form.line1,
-    p_address_line2:form.line2,p_city:form.city,p_province:form.province,p_postal_code:form.postal
+   const {data,error}=await supabase.functions.invoke("create-order",{
+    body:{
+     items:bag.map(item=>({variant_id:item.variant_id,quantity:item.quantity})),
+     customer_name:form.name,customer_phone:form.phone,address_line1:form.line1,
+     address_line2:form.line2,city:form.city,province:form.province,postal_code:form.postal
+    }
    });
    if(error)throw error;
    localStorage.removeItem("twenty-fourth-bag");setBag([]);
-   setMessage("Order request received. Reference: "+String(data).slice(0,8).toUpperCase()+". Payment is not collected online yet; the store will need to confirm payment arrangements.");
+   setMessage("Order request received. Reference: "+String(data.order_id).slice(0,8).toUpperCase()+". Payment is not collected online yet; the store will need to confirm payment arrangements.");
   }catch(err){setMessage(err.message||"Unable to place order.");}
   finally{setBusy(false);}
  }
