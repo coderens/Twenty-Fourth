@@ -26,7 +26,7 @@ const priceLabel = (product) => {
 function CampaignPoster({ image, number, title, accent, note, className = "" }) {
   return (
     <article className={`noir-poster ${className}`}>
-      <div className="noir-poster-image" style={{ backgroundImage: `url("${image}")` }}/>
+      <div className="noir-poster-image" role="img" aria-label={`Campaign photograph ${number}: ${note}`} style={{ backgroundImage: `url("${image}")` }}/>
       <div className="noir-poster-shade"/>
       <div className="noir-poster-top"><b>TWENTY—FOURTH®</b><span>CAMPAIGN / {number}</span></div>
       <div className="noir-poster-word" aria-hidden="true">24</div>
@@ -51,7 +51,7 @@ function ProductCard({ product, index, onOpen }) {
     <article className="noir-product">
       <button type="button" className="noir-product-image" onClick={() => onOpen(product)} aria-label={`View ${product.name}`}>
         {product.image
-          ? <img src={product.image} alt={`${product.name} product photography`} loading="lazy" decoding="async"/>
+          ? <img src={product.image} alt={`${product.name} product photography`} width="1000" height="1250" loading="lazy" decoding="async"/>
           : <span className="noir-product-placeholder"><b>24</b><small>TWENTY—FOURTH®</small></span>}
         <span className="noir-product-count">0{index + 1} / 024</span>
         {product.soldOut && <span className="noir-product-sold">SOLD OUT</span>}
@@ -92,6 +92,10 @@ export default function NoirCampaignExperience({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const nodes = document.querySelectorAll(".noir-reveal");
     if (reduced) {
+      nodes.forEach((node) => node.classList.add("is-in"));
+      return;
+    }
+    if (!("IntersectionObserver" in window)) {
       nodes.forEach((node) => node.classList.add("is-in"));
       return;
     }
@@ -145,13 +149,32 @@ export default function NoirCampaignExperience({
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        return;
+      }
+
+      // Keep campaign shortcuts local to the lookbook controls. Never steal arrow
+      // keys from form fields, editable content, or other page interactions.
+      const target = event.target;
+      const isEditable = target instanceof Element && target.closest(
+        'input, textarea, select, [contenteditable="true"], [role="textbox"]'
+      );
+      if (
+        isEditable ||
+        menuOpen ||
+        !target.closest?.(".noir-billboard") ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) return;
+
       if (event.key === "ArrowRight") setCampaignIndex((value) => (value + 1) % 3);
       if (event.key === "ArrowLeft") setCampaignIndex((value) => (value + 2) % 3);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [menuOpen]);
 
   const scrollTo = (id) => {
     setMenuOpen(false);
@@ -252,7 +275,7 @@ export default function NoirCampaignExperience({
           <div className="noir-filters" role="group" aria-label="Filter products">
             {filters.map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "is-active" : ""} onClick={() => onFilterChange(filter)} aria-pressed={activeFilter === filter}>{filter}</button>)}
           </div>
-          <span>{catalogLoading ? "LOADING PIECES…" : `0${visibleProducts.length} / ${products.length} PIECES`}</span>
+          <span>{catalogLoading ? "LOADING PIECES…" : `${String(visibleProducts.length).padStart(2, "0")} / ${String(products.length).padStart(2, "0")} PIECES`}</span>
         </div>
         {catalogError && <div className="noir-catalog-message" role="alert"><b>CATALOG UNAVAILABLE</b><span>{catalogError}</span><button type="button" onClick={onRetry}>RETRY <ArrowRight size={14}/></button></div>}
         {!catalogLoading && !catalogError && visibleProducts.length === 0 && <div className="noir-catalog-empty"><b>THE NEXT PIECES ARE IN PREPARATION.</b><span>Approved products will appear here once they are ready.</span></div>}
@@ -285,7 +308,7 @@ export default function NoirCampaignExperience({
         <div className="noir-social-head noir-reveal"><div><span>05 / THE VISUAL DIARY</span><h2>STYLE IS<br/><em>PERSONAL.</em></h2></div><p>Different people. Different routines. One shared point of view. A visual record of Twenty-Fourth in the world.</p></div>
         <div className="noir-social-layout">
           <div className="noir-social-grid">
-            {campaignImages.map((image, index) => <button type="button" key={image} className={`noir-social-tile noir-social-tile-${index + 1}`} onClick={() => setCampaignIndex(index % 3)} aria-label={`View campaign image ${index + 1}`}><img src={image} alt="" loading="lazy"/><span>24 / 00{index + 1}</span></button>)}
+            {campaignImages.map((image, index) => <button type="button" key={image} className={`noir-social-tile noir-social-tile-${index + 1}`} onClick={() => { setCampaignIndex(index % 3); scrollTo("lookbook"); }} aria-label={`Show campaign frame ${(index % 3) + 1} in the lookbook`}><img src={image} alt="" loading="lazy"/><span>24 / 00{index + 1}</span></button>)}
           </div>
           <div className="noir-social-note noir-reveal"><span>TWENTY—FOURTH®</span><b>24</b><p>ONE NAME.<br/>ONE PRIDE.<br/>ONE LEGACY.</p><small>PHILIPPINES / INDEPENDENT STREETWEAR</small></div>
         </div>
@@ -309,7 +332,7 @@ export default function NoirCampaignExperience({
         </div>
       </section>
 
-      <section className="noir-faq">
+      <section className="noir-faq" id="faq">
         <div className="noir-section-heading"><span>08 / THE DETAILS</span><span>GOOD TO KNOW</span></div>
         <div className="noir-faq-layout"><div><p className="noir-kicker">CLEAR FROM THE START</p><h2>THE<br/><em>DETAILS.</em></h2></div><div className="noir-faq-list">
           <details><summary>CAN I PAY DIRECTLY ON THE WEBSITE? <Plus size={16}/></summary><p>Online payment is not enabled yet. Order requests and payment arrangements are confirmed separately through the store team.</p></details>
@@ -324,8 +347,8 @@ export default function NoirCampaignExperience({
         <div className="noir-footer-bottom"><span>© 2026 TWENTY—FOURTH®. ALL RIGHTS RESERVED.</span><span>ONE NAME · ONE PRIDE · ONE LEGACY.</span><a href="#campaign">BACK TO TOP ↑</a></div>
       </footer>
 
-      {menuOpen && <div ref={menuRef} className="noir-menu" role="dialog" aria-modal="true" aria-label="Main navigation"><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={23}/></button><span>TWENTY—FOURTH® / NAVIGATION</span>{[["SHOP","shop"],["CAMPAIGN","drops"],["LOOKBOOK","lookbook"],["IDENTITY","identity"],["JOURNAL","journal"],["DISPATCH","dispatch"]].map(([label,id],index)=><button type="button" key={id} onClick={() => scrollTo(id)}><small>0{index+1}</small>{label}<ArrowUpRight size={20}/></button>)}<a href="/account">ACCOUNT <ArrowUpRight size={18}/></a></div>}
-      <button type="button" className={`noir-menu-trigger ${scrolled ? "is-visible" : ""}`} onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu size={18}/><span>MENU</span></button>
+      {menuOpen && <div ref={menuRef} className="noir-menu" id="noir-navigation" role="dialog" aria-modal="true" aria-label="Main navigation"><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={23}/></button><span>TWENTY—FOURTH® / NAVIGATION</span>{[["SHOP","shop"],["CAMPAIGN","drops"],["LOOKBOOK","lookbook"],["IDENTITY","identity"],["JOURNAL","journal"],["DISPATCH","dispatch"]].map(([label,id],index)=><button type="button" key={id} onClick={() => scrollTo(id)}><small>0{index+1}</small>{label}<ArrowUpRight size={20}/></button>)}<a href="/account">ACCOUNT <ArrowUpRight size={18}/></a></div>}
+      <button type="button" className={`noir-menu-trigger ${scrolled ? "is-visible" : ""}`} onClick={() => setMenuOpen(true)} aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="noir-navigation"><Menu size={18}/><span>MENU</span></button>
     </div>
   );
 }

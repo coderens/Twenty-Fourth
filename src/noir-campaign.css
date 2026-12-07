@@ -366,3 +366,25 @@
   .noir-reveal { opacity:1; transform:none; }
   .noir-marquee-track,.noir-orbit-one,.noir-orbit-two,.noir-orbit-three { animation:none!important; }
 }
+
+/* Keyboard and assistive-technology polish */
+.noir-experience :where(
+  a,
+  button,
+  input,
+  summary
+):focus-visible {
+  outline: 2px solid var(--noir-gold);
+  outline-offset: 4px;
+}
+.noir-experience button {
+  -webkit-tap-highlight-color: transparent;
+}
+.noir-experience .noir-faq-list summary {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .noir-experience :where(a, button, summary) {
+    scroll-behavior: auto;
+  }
+}
