@@ -303,7 +303,7 @@ function Storefront() {
       <a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
       <div className="announcement"><span>TWENTY—FOURTH® / STREETWEAR CAMPAIGN</span><span className="announcement-right">VINTAGE CHARACTER. MODERN IDENTITY.</span></div>
       <header className="header">
-        <a className="wordmark" href="#home" aria-label="Twenty-Fourth home">TWENTY<span>—</span>FOURTH<sup>®</sup></a>
+        <a className="wordmark" href="#campaign" aria-label="Twenty-Fourth home">TWENTY<span>—</span>FOURTH<sup>®</sup></a>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#shop">SHOP</a><a href="#drops">CAMPAIGN</a><a href="#identity">IDENTITY</a><a href="#journal">JOURNAL</a>
         </nav>
