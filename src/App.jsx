@@ -66,40 +66,58 @@ function App() {
   const bagTotal = bag.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   useEffect(() => {
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.9 });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lenis;
     let frame;
-    const raf = (time) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
-    frame = requestAnimationFrame(raf);
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.lagSmoothing(0);
+    if (!reducedMotion) {
+      lenis = new Lenis({ duration: 1.05, smoothWheel: true, wheelMultiplier: 0.9 });
+      const raf = (time) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
+      frame = requestAnimationFrame(raf);
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     const context = gsap.context(() => {
+      if (reducedMotion) {
+        gsap.set("[data-reveal], .hero-kicker, .hero-title, .hero-copy, .hero-actions, .hero-photo", { clearProps: "all" });
+        return;
+      }
       gsap.from(".hero-kicker, .hero-title, .hero-copy, .hero-actions", {
-        y: 34, opacity: 0, duration: 1, stagger: 0.13, ease: "power3.out", delay: 0.15
+        y: 28, opacity: 0, duration: 0.85, stagger: 0.1, ease: "power3.out", delay: 0.1
       });
-      gsap.from(".hero-photo", { scale: 1.08, opacity: 0, duration: 1.5, ease: "power3.out", delay: 0.1 });
+      gsap.from(".hero-photo", { scale: 1.045, opacity: 0, duration: 1.25, ease: "power3.out", delay: 0.08 });
       gsap.utils.toArray("[data-reveal]").forEach((element) => {
         gsap.from(element, {
-          y: 38, opacity: 0, duration: 0.85, ease: "power3.out",
-          scrollTrigger: { trigger: element, start: "top 88%", once: true }
+          y: 28, opacity: 0, duration: 0.75, ease: "power2.out",
+          scrollTrigger: { trigger: element, start: "top 90%", once: true }
         });
       });
       gsap.to(".hero-photo", {
-        yPercent: 12, ease: "none",
+        yPercent: 8, ease: "none",
         scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
       });
     }, heroRef);
 
     return () => {
       context.revert();
-      cancelAnimationFrame(frame);
-      lenis.destroy();
+      if (frame) cancelAnimationFrame(frame);
+      lenis?.destroy();
     };
   }, []);
 
   useEffect(() => {
     document.body.style.overflow = selectedProduct || menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedProduct(null);
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [selectedProduct, menuOpen]);
 
   const addToBag = (product) => {
