@@ -388,3 +388,36 @@
     scroll-behavior: auto;
   }
 }
+
+/* Comfortable touch targets and mobile safe-area spacing. */
+.noir-filters button {
+  min-height: 44px;
+  padding-inline: 8px;
+}
+
+.noir-billboard-controls button {
+  width: 44px;
+  height: 44px;
+}
+
+.noir-dispatch-form button {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.noir-menu > button:first-child {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.noir-menu-trigger {
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 700px) {
+  .noir-menu-trigger {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
