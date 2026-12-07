@@ -183,7 +183,7 @@ function App() {
   return (
     <div className="site-shell" ref={heroRef}>
       <a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
-      <div className="announcement"><span>MADE FOR THE EVERYDAY.</span><span className="announcement-right">PHILIPPINES · EST. 2024</span></div>
+      <div className="announcement"><span>MADE FOR THE EVERYDAY.</span><span className="announcement-right">PHILIPPINES · REFINED STREET CULTURE</span></div>
       <header className="header">
         <a className="wordmark" href="#home" aria-label="Twenty-Fourth home">TWENTY<span>—</span>FOURTH<sup>®</sup></a>
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -201,10 +201,10 @@ function App() {
             <div className="hero-copy">
               <p className="eyebrow hero-kicker"><span className="eyebrow-line"/> INDEPENDENT STREETWEAR · MANILA, PH</p>
               <h1 className="hero-title">VINTAGE<br/><em>CHARACTER.</em><br/>MODERN IDENTITY.</h1>
-              <p className="hero-copy-text">Clothes with a past. Made for what’s next.<br/>A new uniform for the everyday.</p>
+              <p className="hero-copy-text">Vintage character. Modern proportions.<br/>Everyday versatility, designed with intention.</p>
               <div className="hero-actions"><a className="button button-dark" href="#shop">EXPLORE THE DROP <ArrowUpRight size={15}/></a><a className="text-link" href="#story">GET TO KNOW US <ArrowDown size={14}/></a></div>
             </div>
-            <div className="hero-index"><span>01 / 04</span><span>CORE COLLECTION — VOL. 001</span></div>
+            <div className="hero-index"><span>01 / 04</span><span>CORE & VINTAGE — FIRST RELEASE</span></div>
           </div>
           <div className="hero-image-wrap">
             <div className="hero-photo" role="img" aria-label="Editorial streetwear campaign photograph"/>
@@ -220,13 +220,13 @@ function App() {
           <div className="section-label" data-reveal><span>THE POINT OF VIEW</span><span>001 — 024</span></div>
           <div className="intro-grid">
             <p className="intro-small" data-reveal>NOT JUST ANOTHER<br/>THING TO WEAR.</p>
-            <h2 data-reveal>Style moves on.<br/><em>Character stays.</em></h2>
-            <div className="intro-description" data-reveal><p>Twenty-Fourth is an independent clothing label rooted in vintage culture and everyday streetwear. We create pieces that feel lived-in, personal, and easy to make your own.</p><a className="underlined-link" href="#journal">MORE ABOUT THE BRAND <ArrowUpRight size={14}/></a></div>
+            <h2 data-reveal>Vintage character.<br/><em>Modern identity.</em></h2>
+            <div className="intro-description" data-reveal><p>Twenty-Fourth brings the lasting character of vintage clothing into contemporary streetwear. Washed finishes, considered typography, relaxed shapes, and understated details are reinterpreted for modern everyday wear.</p><a className="underlined-link" href="#journal">MORE ABOUT THE BRAND <ArrowUpRight size={14}/></a></div>
           </div>
         </section>
 
         <section className="shop-section section-pad" id="shop">
-          <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>CORE <em>001.</em></h2></div><p className="section-heading-note">A considered rotation of everyday essentials.<br/>Built to be worn on repeat.</p></div>
+          <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>CORE <em>001.</em></h2></div><p className="section-heading-note">Core essentials and vintage-inspired pieces.<br/>One direction, made for everyday wear.</p></div>
           <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">0{visibleProducts.length} PIECES · PREVIEW</span></div>
           <div className="product-grid">
             {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
@@ -242,27 +242,27 @@ function App() {
 
         <section className="campaign-section" id="journal">
           <div className="campaign-image" data-reveal><div className="campaign-image-inner"/></div>
-          <div className="campaign-copy" data-reveal><p className="eyebrow">THE TWENTY-FOURTH JOURNAL / 001</p><h2>NOT A<br/><em>UNIFORM.</em><br/>YOUR OWN<br/>LANGUAGE.</h2><p>Good style isn't about standing out every time. It's about knowing what feels like you — and wearing it your way.</p><a className="button button-light" href="#newsletter">READ OUR NOTES <ArrowUpRight size={15}/></a><span className="campaign-number">24—001</span></div>
+          <div className="campaign-copy" data-reveal><p className="eyebrow">THE MODERN ROUTINE / CAMPAIGN 001</p><h2>MADE FOR<br/><em>THE EVERYDAY.</em></h2><p>For the people moving between work, creativity, and city life. Vintage character, modern identity, and pieces made to feel natural in your daily rotation.</p><a className="button button-light" href="#newsletter">READ OUR NOTES <ArrowUpRight size={15}/></a><span className="campaign-number">24—001</span></div>
         </section>
 
         <section className="values-section section-pad">
           <div className="section-label" data-reveal><span>WHAT WE STAND FOR</span><span>THE 24 STANDARD</span></div>
           <div className="values-grid">
-            <div data-reveal><span className="value-number">01</span><h3>AUTHENTIC<br/><em>BY NATURE.</em></h3><p>Real references. Honest details. No need to pretend.</p></div>
-            <div data-reveal><span className="value-number">02</span><h3>MADE FOR<br/><em>EVERYDAY.</em></h3><p>Comfortable pieces that earn a place in your rotation.</p></div>
-            <div data-reveal><span className="value-number">03</span><h3>WORN YOUR<br/><em>OWN WAY.</em></h3><p>Personal style has no single formula. Make it yours.</p></div>
+            <div data-reveal><span className="value-number">01</span><h3>ORIGINALITY<br/><em>WITH INTENT.</em></h3><p>Original artwork and a clear point of view, never borrowed identity.</p></div>
+            <div data-reveal><span className="value-number">02</span><h3>QUALITY<br/><em>IN THE DETAILS.</em></h3><p>Fabric, fit, construction, and finishing deserve equal attention.</p></div>
+            <div data-reveal><span className="value-number">03</span><h3>CUSTOMER<br/><em>TRUST.</em></h3><p>Clear product information and honest communication at every step.</p></div>
           </div>
         </section>
 
         <section className="newsletter-section section-pad" id="newsletter">
           <div className="newsletter-top" data-reveal><p className="eyebrow">STAY IN THE LOOP</p><span>THE 24 DISPATCH / 001</span></div>
-          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" placeholder="YOUR EMAIL ADDRESS" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">SIGNUP PREVIEW — EMAIL SERVICE NOT CONNECTED.</span></div></div>
+          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">PREVIEW ONLY — EMAIL SERVICE NOT CONNECTED.</span></div></div>
         </section>
       </main>
 
       <footer className="footer">
         <div className="footer-main"><div className="footer-brand"><a className="footer-wordmark" href="#home">TWENTY—<br/>FOURTH<sup>®</sup></a><p>VINTAGE CHARACTER.<br/>MODERN IDENTITY.</p></div><div className="footer-links"><div><span className="footer-label">EXPLORE</span><a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#journal">Journal</a></div><div><span className="footer-label">FOLLOW ALONG</span><a href="https://instagram.com" target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={13}/></a><a href="mailto:hello@twentyfourth.ph">Get in touch <ArrowUpRight size={13}/></a></div></div></div>
-        <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>MADE WITH INTENTION IN THE PHILIPPINES.</span><a href="#home">BACK TO TOP ↑</a></div>
+        <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>VINTAGE CHARACTER. MODERN IDENTITY.</span><a href="#home">BACK TO TOP ↑</a></div>
       </footer>
 
       {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
