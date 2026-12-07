@@ -1,0 +1,228 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, ShoppingBag, Plus, Minus, Instagram, MoveUpRight } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "@studio-freight/lenis";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const products = [
+  {
+    id: 1,
+    name: "Archive Heavyweight Hoodie",
+    category: "CORE 001",
+    price: 1890,
+    color: "Washed Charcoal",
+    tag: "BESTSELLER",
+    image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=85",
+    fit: "Relaxed / heavyweight fleece"
+  },
+  {
+    id: 2,
+    name: "Twenty-Fourth Type Tee",
+    category: "CORE 001",
+    price: 890,
+    color: "Vintage Bone",
+    tag: "NEW",
+    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85",
+    fit: "Boxy / midweight cotton"
+  },
+  {
+    id: 3,
+    name: "After Hours Graphic Tee",
+    category: "VINTAGE",
+    price: 990,
+    color: "Faded Black",
+    tag: "LIMITED",
+    image: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=1000&q=85",
+    fit: "Relaxed / garment washed"
+  },
+  {
+    id: 4,
+    name: "Everyday Zip Hoodie",
+    category: "CORE 001",
+    price: 1790,
+    color: "Dust Grey",
+    tag: "CORE",
+    image: "https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=1000&q=85",
+    fit: "Relaxed / brushed fleece"
+  }
+];
+
+const money = (amount) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
+
+function App() {
+  const [bag, setBag] = useState([]);
+  const [activeFilter, setActiveFilter] = useState("ALL");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+  const [notice, setNotice] = useState("");
+  const heroRef = useRef(null);
+
+  const visibleProducts = useMemo(() => activeFilter === "ALL" ? products : products.filter((p) => p.category === activeFilter), [activeFilter]);
+  const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
+  const bagTotal = bag.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  useEffect(() => {
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.9 });
+    let frame;
+    const raf = (time) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
+    frame = requestAnimationFrame(raf);
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.lagSmoothing(0);
+
+    const context = gsap.context(() => {
+      gsap.from(".hero-kicker, .hero-title, .hero-copy, .hero-actions", {
+        y: 34, opacity: 0, duration: 1, stagger: 0.13, ease: "power3.out", delay: 0.15
+      });
+      gsap.from(".hero-photo", { scale: 1.08, opacity: 0, duration: 1.5, ease: "power3.out", delay: 0.1 });
+      gsap.utils.toArray("[data-reveal]").forEach((element) => {
+        gsap.from(element, {
+          y: 38, opacity: 0, duration: 0.85, ease: "power3.out",
+          scrollTrigger: { trigger: element, start: "top 88%", once: true }
+        });
+      });
+      gsap.to(".hero-photo", {
+        yPercent: 12, ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+      });
+    }, heroRef);
+
+    return () => {
+      context.revert();
+      cancelAnimationFrame(frame);
+      lenis.destroy();
+    };
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = selectedProduct || menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [selectedProduct, menuOpen]);
+
+  const addToBag = (product) => {
+    setBag((current) => {
+      const existing = current.find((item) => item.id === product.id);
+      return existing
+        ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
+        : [...current, { ...product, quantity: 1 }];
+    });
+    setNotice("Added to your bag");
+    window.setTimeout(() => setNotice(""), 2200);
+  };
+
+  const updateQuantity = (id, delta) => {
+    setBag((current) => current.map((item) => item.id === id ? { ...item, quantity: item.quantity + delta } : item).filter((item) => item.quantity > 0));
+  };
+
+  const subscribe = (event) => {
+    event.preventDefault();
+    if (!email.trim()) return;
+    setSubscribed(true);
+    setEmail("");
+  };
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <div className="site-shell" ref={heroRef}>
+      <div className="announcement"><span>MADE FOR THE EVERYDAY.</span><span className="announcement-right">PHILIPPINES · EST. 2024</span></div>
+      <header className="header">
+        <a className="wordmark" href="#home" aria-label="Twenty-Fourth home">TWENTY<span>—</span>FOURTH<sup>®</sup></a>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          <a href="#shop">SHOP</a><a href="#story">OUR STORY</a><a href="#journal">JOURNAL</a>
+        </nav>
+        <div className="header-actions">
+          <button className="bag-trigger" onClick={() => setSelectedProduct({ type: "bag" })} aria-label={`Open shopping bag, ${bagCount} items`}>BAG <span>({bagCount})</span></button>
+          <button className="menu-trigger" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={21}/></button>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-copy-wrap">
+            <div className="hero-copy">
+              <p className="eyebrow hero-kicker"><span className="eyebrow-line"/> INDEPENDENT STREETWEAR · MANILA, PH</p>
+              <h1 className="hero-title">VINTAGE<br/><em>CHARACTER.</em><br/>MODERN IDENTITY.</h1>
+              <p className="hero-copy-text">Clothes with a past. Made for what’s next.<br/>A new uniform for the everyday.</p>
+              <div className="hero-actions"><a className="button button-dark" href="#shop">EXPLORE THE DROP <ArrowUpRight size={15}/></a><a className="text-link" href="#story">GET TO KNOW US <ArrowDown size={14}/></a></div>
+            </div>
+            <div className="hero-index"><span>01 / 04</span><span>CORE COLLECTION — VOL. 001</span></div>
+          </div>
+          <div className="hero-image-wrap">
+            <div className="hero-photo" role="img" aria-label="Editorial streetwear campaign photograph"/>
+            <div className="hero-stamp"><span>TWENTY</span><strong>24</strong><span>FOURTH®</span></div>
+            <div className="image-caption"><span>FIG. 001</span><span>THE EVERYDAY ARCHIVE</span></div>
+          </div>
+          <div className="hero-side-note">ONE NAME. ONE PRIDE. ONE LEGACY.</div>
+        </section>
+
+        <div className="ticker" aria-label="Brand statement"><div className="ticker-track">{Array.from({ length: 4 }).map((_, i) => <span key={i}>BUILT FOR THE EVERYDAY <b>✳</b> WORN YOUR WAY <b>✳</b> TWENTY-FOURTH® <b>✳</b></span>)}</div></div>
+
+        <section className="intro-section section-pad" id="story">
+          <div className="section-label" data-reveal><span>THE POINT OF VIEW</span><span>001 — 024</span></div>
+          <div className="intro-grid">
+            <p className="intro-small" data-reveal>NOT JUST ANOTHER<br/>THING TO WEAR.</p>
+            <h2 data-reveal>Style moves on.<br/><em>Character stays.</em></h2>
+            <div className="intro-description" data-reveal><p>Twenty-Fourth is an independent clothing label rooted in vintage culture and everyday streetwear. We create pieces that feel lived-in, personal, and easy to make your own.</p><a className="underlined-link" href="#journal">MORE ABOUT THE BRAND <ArrowUpRight size={14}/></a></div>
+          </div>
+        </section>
+
+        <section className="shop-section section-pad" id="shop">
+          <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>CORE <em>001.</em></h2></div><p className="section-heading-note">A considered rotation of everyday essentials.<br/>Built to be worn on repeat.</p></div>
+          <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} className={activeFilter === filter ? "filter active" : "filter"} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">0{visibleProducts.length} PIECES</span></div>
+          <div className="product-grid">
+            {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
+              <button className="product-image-button" onClick={() => setSelectedProduct(product)} aria-label={`View ${product.name}`}>
+                <div className="product-image" style={{ backgroundImage: `url("${product.image}")` }} />
+                <span className="product-tag">{product.tag}</span><span className="quick-view">QUICK VIEW <ArrowUpRight size={14}/></span>
+              </button>
+              <div className="product-info"><div><p className="product-category">{product.category} / 0{index + 1}</p><h3>{product.name}</h3><p className="product-color">{product.color}</p></div><span className="product-price">{money(product.price)}</span></div>
+            </article>)}
+          </div>
+          <div className="shop-bottom" data-reveal><span>DESIGNED TO LIVE IN. MADE TO LAST.</span><a href="#newsletter" className="underlined-link">GET DROP UPDATES <ArrowUpRight size={14}/></a></div>
+        </section>
+
+        <section className="campaign-section" id="journal">
+          <div className="campaign-image" data-reveal><div className="campaign-image-inner"/></div>
+          <div className="campaign-copy" data-reveal><p className="eyebrow">THE TWENTY-FOURTH JOURNAL / 001</p><h2>NOT A<br/><em>UNIFORM.</em><br/>YOUR OWN<br/>LANGUAGE.</h2><p>Good style isn't about standing out every time. It's about knowing what feels like you — and wearing it your way.</p><a className="button button-light" href="#newsletter">READ OUR NOTES <ArrowUpRight size={15}/></a><span className="campaign-number">24—001</span></div>
+        </section>
+
+        <section className="values-section section-pad">
+          <div className="section-label" data-reveal><span>WHAT WE STAND FOR</span><span>THE 24 STANDARD</span></div>
+          <div className="values-grid">
+            <div data-reveal><span className="value-number">01</span><h3>AUTHENTIC<br/><em>BY NATURE.</em></h3><p>Real references. Honest details. No need to pretend.</p></div>
+            <div data-reveal><span className="value-number">02</span><h3>MADE FOR<br/><em>EVERYDAY.</em></h3><p>Comfortable pieces that earn a place in your rotation.</p></div>
+            <div data-reveal><span className="value-number">03</span><h3>WORN YOUR<br/><em>OWN WAY.</em></h3><p>Personal style has no single formula. Make it yours.</p></div>
+          </div>
+        </section>
+
+        <section className="newsletter-section section-pad" id="newsletter">
+          <div className="newsletter-top" data-reveal><p className="eyebrow">STAY IN THE LOOP</p><span>THE 24 DISPATCH / 001</span></div>
+          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" placeholder="YOUR EMAIL ADDRESS" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">{subscribed ? "YOU'RE ON THE LIST. SEE YOU SOON." : "NO SPAM. JUST THE GOOD STUFF."}</span></div></div>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <div className="footer-main"><div className="footer-brand"><a className="footer-wordmark" href="#home">TWENTY—<br/>FOURTH<sup>®</sup></a><p>VINTAGE CHARACTER.<br/>MODERN IDENTITY.</p></div><div className="footer-links"><div><span className="footer-label">EXPLORE</span><a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#journal">Journal</a></div><div><span className="footer-label">FOLLOW ALONG</span><a href="https://instagram.com" target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={13}/></a><a href="mailto:hello@twentyfourth.ph">Get in touch <ArrowUpRight size={13}/></a></div></div></div>
+        <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>MADE WITH INTENTION IN THE PHILIPPINES.</span><a href="#home">BACK TO TOP ↑</a></div>
+      </footer>
+
+      {menuOpen && <div className="menu-overlay"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
+
+      {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
+        <div className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} onClick={(e) => e.stopPropagation()}>
+          <button className="modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close"><X/></button>
+          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2>SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><div className="bag-thumb" style={{ backgroundImage: `url("${item.image}")` }}/><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><button className="button button-dark full-button" onClick={() => setNotice("Checkout will be available soon.")}>CHECKOUT <ArrowUpRight size={15}/></button></>}</> : <div className="product-modal-grid"><div className="modal-product-image" style={{ backgroundImage: `url("${selectedProduct.image}")` }}/><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2>{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><button className="button button-dark full-button" onClick={() => { addToBag(selectedProduct); setSelectedProduct(null); }}>ADD TO BAG <Plus size={15}/></button><p className="checkout-note">Preview item. Confirm final sizing, stock, and product details before launch.</p></div></div>}
+        </div>
+      </div>}
+
+      {notice && <div className="toast" role="status">{notice}</div>}
+      <a className="floating-bag" href="#shop" onClick={(e) => { e.preventDefault(); setSelectedProduct({ type: "bag" }); }} aria-label="Open shopping bag"><ShoppingBag size={17}/><span>{bagCount}</span></a>
+    </div>
+  );
+}
+
+export default App;
