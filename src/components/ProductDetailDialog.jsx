@@ -27,14 +27,14 @@ function sortSizes(variants) {
 export default function ProductDetailDialog({ product, onClose, onAddToBag }) {
   const variants = product.variants || [];
   const colors = useMemo(
-    () => [...new Set(variants.map((variant) => variant.color).filter(Boolean))],
+    () => [...new Set(variants.map((variant) => String(variant.color || "").trim() || "NOT SPECIFIED"))],
     [variants]
   );
   const [activeColor, setActiveColor] = useState(colors[0] || "");
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  const colorVariants = sortSizes(variants.filter((variant) => (variant.color || "") === activeColor));
+  const colorVariants = sortSizes(variants.filter((variant) => (String(variant.color || "").trim() || "NOT SPECIFIED") === activeColor));
   const selectedVariant = colorVariants.find((variant) => variant.id === selectedVariantId) || null;
   const selectedPrice = selectedVariant
     ? (selectedVariant.price_override == null ? product.price : Number(selectedVariant.price_override))
