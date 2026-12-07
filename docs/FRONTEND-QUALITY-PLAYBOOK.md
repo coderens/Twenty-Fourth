@@ -108,4 +108,4 @@ These are reference and review frameworks, not a requirement to install every li
 
 ## Current prototype truth
 
-The current storefront is a front-end concept. The local shopping bag is an in-browser preview only. Checkout, payment processing, inventory, customer accounts, and newsletter delivery are not connected. Product information and prices are sample content. Do not represent these as live commerce features.
+The current storefront is a front-end brand and collection preview. The shopping-bag shell persists locally, but purchasing is disabled while launch pricing, sizes, and availability are unconfirmed. Checkout, payment processing, inventory, customer accounts, and newsletter delivery are not connected. Product imagery and product information are sample content. Do not represent these as live commerce features.
