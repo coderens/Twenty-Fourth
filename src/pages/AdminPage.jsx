@@ -67,9 +67,16 @@ export default function AdminPage() {
   }
 
   setBusy(true);
-  const {error}=await supabase.from("products").update({status:isCurrentlyActive?"draft":"active",updated_at:new Date().toISOString()}).eq("id",product.id);
-  setMessage(error?error.message:"Product status updated.");
-  await load();
+  try {
+   const {error}=await supabase.from("products").update({status:isCurrentlyActive?"draft":"active",updated_at:new Date().toISOString()}).eq("id",product.id);
+   if (error) throw error;
+   await load();
+   setMessage("Product status updated.");
+  } catch (error) {
+   setMessage(error.message || "Unable to update product status.");
+  } finally {
+   setBusy(false);
+  }
  }
  async function updateOrder(id,status){
   const {error}=await supabase.from("orders").update({status,updated_at:new Date().toISOString()}).eq("id",id);
