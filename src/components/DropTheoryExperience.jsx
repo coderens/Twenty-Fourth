@@ -373,7 +373,7 @@ export default function DropTheoryExperience({
                 key={`${item.label}-${index}`}
                 type="button"
                 className="dt-ring-card"
-                style={{ "--ring-index": index, "--ring-image": `url("${item.image}")` }}
+                style={{ "--ring-angle": `${index * 72}deg`, "--ring-image": `url("${item.image}")` }}
                 onClick={() => item.product && onProductOpen(item.product)}
                 aria-label={item.product ? `View ${item.product.name}` : item.label}
                 disabled={!item.product}
