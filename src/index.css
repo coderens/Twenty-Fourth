@@ -66,3 +66,76 @@ body{background:var(--paper);color:var(--ink)}
   .bag-modal{width:100%}
   .floating-bag{bottom:max(15px,env(safe-area-inset-bottom))}
 }
+
+
+/* Brand direction refinement — Refined Street Culture */
+:root {
+  --gold: #B49A62;
+  --paper: #E8E4DC;
+  --ink: #171717;
+  --concrete: #777B78;
+}
+.hero h1,
+.intro-grid h2,
+.section-heading h2,
+.campaign-copy h2,
+.values-grid h3,
+.newsletter-content h2 {
+  text-wrap: balance;
+}
+.hero h1 em,
+.intro-grid h2 em,
+.section-heading h2 em,
+.campaign-copy h2 em,
+.values-grid h3 em,
+.newsletter-content h2 em {
+  color: var(--gold);
+}
+.product-info {
+  align-items: flex-start;
+  gap: 12px;
+}
+.product-price {
+  max-width: 12ch;
+  text-align: right;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.product-count,
+.hero-index,
+.section-label,
+.newsletter-top,
+.footer-bottom {
+  font-variant-numeric: tabular-nums;
+}
+.hero-photo,
+.campaign-image-inner,
+.product-image {
+  background-color: #777B78;
+}
+.product-image-button:focus-visible,
+.menu-overlay a:focus-visible,
+.modal button:focus-visible,
+.newsletter-form input:focus-visible,
+.newsletter-form button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+section[id] {
+  scroll-margin-top: 84px;
+}
+@media (max-width: 640px) {
+  .product-price {
+    max-width: none;
+    text-align: left;
+  }
+  .hero h1,
+  .campaign-copy h2,
+  .newsletter-content h2 {
+    text-wrap: pretty;
+  }
+}
