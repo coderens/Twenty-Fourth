@@ -173,7 +173,7 @@
 .dt-ring-stage:hover .dt-ring { animation-play-state:paused; }
 .dt-ring-stage.is-dragging .dt-ring { animation:none; }
 @keyframes dt-ring-orbit { from { transform:rotateY(0deg); } to { transform:rotateY(360deg); } }
-.dt-ring-card { position:absolute; inset:0; width:190px; height:255px; border:1px solid rgba(232,228,220,.35); padding:8px; background:#292720; color:#e8e4dc; transform:rotateY(calc(var(--ring-index) * 72deg)) translateZ(330px); text-align:left; }
+.dt-ring-card { position:absolute; inset:0; width:190px; height:255px; border:1px solid rgba(232,228,220,.35); padding:8px; background:#292720; color:#e8e4dc; transform:rotateY(var(--ring-angle)) translateZ(var(--ring-radius,330px)); text-align:left; }
 .dt-ring-card:disabled { cursor:default; }
 .dt-ring-image { display:block; width:100%; height:calc(100% - 25px); background-position:center; background-size:cover; filter:saturate(.7); }
 .dt-ring-card-label { display:block; overflow:hidden; padding-top:7px; color:#ded7c9; font:7px "DM Mono",monospace; letter-spacing:.08em; text-overflow:ellipsis; white-space:nowrap; }
@@ -281,7 +281,7 @@ body[data-site-theme="light"] .dt-experience { --dt-bg:#e8e4dc; --dt-panel:#ded9
   .dt-hero-title { font-size:clamp(62px,10.5vw,112px); }
   .dt-floating-product { left:-18px; width:232px; }
   .dt-drop-copy { padding:75px 9%; }
-  .dt-ring-card { transform:rotateY(calc(var(--ring-index) * 72deg)) translateZ(270px); }
+  .dt-ring { --ring-radius:270px; }
   .dt-ring-stage { height:400px; }
   .dt-footer-link-columns { gap:55px; padding-right:2%; }
 }
@@ -334,7 +334,8 @@ body[data-site-theme="light"] .dt-experience { --dt-bg:#e8e4dc; --dt-panel:#ded9
   .dt-lookbook { padding:78px 6% 25px; min-height:720px; }
   .dt-ring-stage { height:380px; margin-top:35px; perspective:900px; }
   .dt-ring { width:145px; height:205px; }
-  .dt-ring-card { width:145px; height:205px; padding:6px; transform:rotateY(calc(var(--ring-index) * 72deg)) translateZ(205px); }
+  .dt-ring { --ring-radius:205px; }
+  .dt-ring-card { width:145px; height:205px; padding:6px; }
   .dt-ring-stage.is-dragging .dt-ring { transform:rotateY(var(--drag-rotation,0deg)); }
   .dt-ring-hint { font-size:6px; }
   .dt-lookbook-footer { font-size:7px; }
