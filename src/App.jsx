@@ -214,9 +214,23 @@ function Storefront() {
     setBag((current) => current.map((item) => item.id === id ? { ...item, quantity: item.quantity + delta } : item).filter((item) => item.quantity > 0));
   };
 
-  const subscribe = (event) => {
+  const subscribe = async (event) => {
     event.preventDefault();
-    showNotice("Newsletter signup is not connected yet.", 2800);
+    if (!isSupabaseConfigured) {
+      showNotice("Newsletter service is temporarily unavailable.", 3000);
+      return;
+    }
+    const normalizedEmail = email.trim().toLowerCase();
+    try {
+      const { error } = await (await import("./lib/supabase")).supabase
+        .from("newsletter_subscribers")
+        .insert({ email: normalizedEmail });
+      if (error && error.code !== "23505") throw error;
+      setEmail("");
+      showNotice(error?.code === "23505" ? "This email is already on the dispatch list." : "You're on the Twenty-Fourth dispatch list.", 3200);
+    } catch (error) {
+      showNotice(error.message || "Unable to subscribe right now.", 3200);
+    }
   };
 
   const closeMenu = () => setMenuOpen(false);
@@ -331,7 +345,7 @@ function Storefront() {
 
         <section className="newsletter-section section-pad" id="newsletter">
           <div className="newsletter-top" data-reveal><p className="eyebrow">STAY IN THE LOOP</p><span>THE 24 DISPATCH / 001</span></div>
-          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">PREVIEW ONLY — EMAIL SERVICE NOT CONNECTED.</span></div></div>
+          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">EMAIL UPDATES FROM TWENTY-FOURTH. UNSUBSCRIBE ANYTIME.</span></div></div>
         </section>
       </main>
 
