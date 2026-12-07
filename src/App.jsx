@@ -13,7 +13,7 @@ const products = [
     category: "CORE 001",
     price: 1890,
     color: "Washed Charcoal",
-    tag: "BESTSELLER",
+    tag: "CORE",
     image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=85",
     fit: "Relaxed / heavyweight fleece"
   },
@@ -23,7 +23,7 @@ const products = [
     category: "CORE 001",
     price: 890,
     color: "Vintage Bone",
-    tag: "NEW",
+    tag: "CORE",
     image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85",
     fit: "Boxy / midweight cotton"
   },
@@ -33,7 +33,7 @@ const products = [
     category: "VINTAGE",
     price: 990,
     color: "Faded Black",
-    tag: "LIMITED",
+    tag: "VINTAGE",
     image: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=1000&q=85",
     fit: "Relaxed / garment washed"
   },
@@ -144,6 +144,7 @@ function App() {
 
   return (
     <div className="site-shell" ref={heroRef}>
+      <a className="skip-link" href="#main-content">SKIP TO CONTENT</a>
       <div className="announcement"><span>MADE FOR THE EVERYDAY.</span><span className="announcement-right">PHILIPPINES · EST. 2024</span></div>
       <header className="header">
         <a className="wordmark" href="#home" aria-label="Twenty-Fourth home">TWENTY<span>—</span>FOURTH<sup>®</sup></a>
@@ -151,12 +152,12 @@ function App() {
           <a href="#shop">SHOP</a><a href="#story">OUR STORY</a><a href="#journal">JOURNAL</a>
         </nav>
         <div className="header-actions">
-          <button className="bag-trigger" onClick={() => setSelectedProduct({ type: "bag" })} aria-label={`Open shopping bag, ${bagCount} items`}>BAG <span>({bagCount})</span></button>
-          <button className="menu-trigger" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={21}/></button>
+          <button className="bag-trigger" onClick={() => setSelectedProduct({ type: "bag" })} aria-label={`Open shopping bag, ${bagCount} items`} aria-haspopup="dialog">BAG <span>({bagCount})</span></button>
+          <button className="menu-trigger" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} aria-controls="mobile-menu"><Menu size={21}/></button>
         </div>
       </header>
 
-      <main>
+      <main id="main-content">
         <section className="hero" id="home">
           <div className="hero-copy-wrap">
             <div className="hero-copy">
@@ -188,7 +189,7 @@ function App() {
 
         <section className="shop-section section-pad" id="shop">
           <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>CORE <em>001.</em></h2></div><p className="section-heading-note">A considered rotation of everyday essentials.<br/>Built to be worn on repeat.</p></div>
-          <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} className={activeFilter === filter ? "filter active" : "filter"} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">0{visibleProducts.length} PIECES</span></div>
+          <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">0{visibleProducts.length} PIECES · PREVIEW</span></div>
           <div className="product-grid">
             {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
               <button className="product-image-button" onClick={() => setSelectedProduct(product)} aria-label={`View ${product.name}`}>
@@ -198,7 +199,7 @@ function App() {
               <div className="product-info"><div><p className="product-category">{product.category} / 0{index + 1}</p><h3>{product.name}</h3><p className="product-color">{product.color}</p></div><span className="product-price">{money(product.price)}</span></div>
             </article>)}
           </div>
-          <div className="shop-bottom" data-reveal><span>DESIGNED TO LIVE IN. MADE TO LAST.</span><a href="#newsletter" className="underlined-link">GET DROP UPDATES <ArrowUpRight size={14}/></a></div>
+          <div className="shop-bottom" data-reveal><span>DESIGNED FOR DAILY ROTATION.</span><a href="#newsletter" className="underlined-link">GET DROP UPDATES <ArrowUpRight size={14}/></a></div>
         </section>
 
         <section className="campaign-section" id="journal">
@@ -226,12 +227,12 @@ function App() {
         <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>MADE WITH INTENTION IN THE PHILIPPINES.</span><a href="#home">BACK TO TOP ↑</a></div>
       </footer>
 
-      {menuOpen && <div className="menu-overlay"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
+      {menuOpen && <div className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
 
       {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
-        <div className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} onClick={(e) => e.stopPropagation()}>
+        <div className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
           <button className="modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close"><X/></button>
-          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2>SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><div className="bag-thumb" style={{ backgroundImage: `url("${item.image}")` }}/><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><button className="button button-dark full-button" onClick={() => setNotice("Checkout will be available soon.")}>CHECKOUT <ArrowUpRight size={15}/></button></>}</> : <div className="product-modal-grid"><div className="modal-product-image" style={{ backgroundImage: `url("${selectedProduct.image}")` }}/><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2>{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><button className="button button-dark full-button" onClick={() => { addToBag(selectedProduct); setSelectedProduct(null); }}>ADD TO BAG <Plus size={15}/></button><p className="checkout-note">Preview item. Confirm final sizing, stock, and product details before launch.</p></div></div>}
+          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2 id="dialog-title">SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><div className="bag-thumb" style={{ backgroundImage: `url("${item.image}")` }}/><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><button className="button button-dark full-button" onClick={() => setNotice("Checkout will be available soon.")}>CHECKOUT <ArrowUpRight size={15}/></button></>}</> : <div className="product-modal-grid"><div className="modal-product-image" role="img" aria-label={`${selectedProduct.name} product preview image`} style={{ backgroundImage: `url("${selectedProduct.image}")` }}/><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2 id="dialog-title">{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><button className="button button-dark full-button" onClick={() => { addToBag(selectedProduct); setSelectedProduct(null); }}>ADD TO BAG <Plus size={15}/></button><p className="checkout-note">Preview item. Confirm final sizing, stock, and product details before launch.</p></div></div>}
         </div>
       </div>}
 
