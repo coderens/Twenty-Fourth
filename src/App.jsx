@@ -42,7 +42,15 @@ const products = [
 const money = (amount) => amount == null ? "PRICE TBA" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
 
 function App() {
-  const [bag, setBag] = useState([]);
+  const [bag, setBag] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("twenty-fourth-bag");
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter((item) => item && Number.isInteger(item.id) && Number.isInteger(item.quantity) && item.quantity > 0) : [];
+    } catch {
+      return [];
+    }
+  });
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -52,10 +60,21 @@ function App() {
   const dialogRef = useRef(null);
   const menuRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const noticeTimerRef = useRef(null);
 
   const visibleProducts = useMemo(() => activeFilter === "ALL" ? products : products.filter((p) => p.category === activeFilter), [activeFilter]);
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
   const bagTotal = bag.some((item) => item.price == null) ? null : bag.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("twenty-fourth-bag", JSON.stringify(bag));
+    } catch {
+      // Shopping bag remains available for this session if storage is unavailable.
+    }
+  }, [bag]);
+
+  useEffect(() => () => window.clearTimeout(noticeTimerRef.current), []);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -147,15 +166,24 @@ function App() {
     };
   }, [selectedProduct, menuOpen]);
 
+  const showNotice = (message, duration = 2400) => {
+    window.clearTimeout(noticeTimerRef.current);
+    setNotice(message);
+    noticeTimerRef.current = window.setTimeout(() => setNotice(""), duration);
+  };
+
   const addToBag = (product) => {
+    if (product.price == null) {
+      showNotice("Launch pricing and availability are not confirmed yet.");
+      return;
+    }
     setBag((current) => {
       const existing = current.find((item) => item.id === product.id);
       return existing
         ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
         : [...current, { ...product, quantity: 1 }];
     });
-    setNotice("Added to your bag");
-    window.setTimeout(() => setNotice(""), 2200);
+    showNotice("Added to your bag");
   };
 
   const updateQuantity = (id, delta) => {
@@ -164,8 +192,7 @@ function App() {
 
   const subscribe = (event) => {
     event.preventDefault();
-    setNotice("Newsletter signup is not connected yet.");
-    window.setTimeout(() => setNotice(""), 2600);
+    showNotice("Newsletter signup is not connected yet.", 2800);
   };
 
   const closeMenu = () => setMenuOpen(false);
@@ -221,7 +248,7 @@ function App() {
           <div className="product-grid">
             {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
               <button className="product-image-button" onClick={() => setSelectedProduct(product)} aria-label={`View ${product.name}`}>
-                <div className="product-image" style={{ backgroundImage: `url("${product.image}")` }} />
+                <img className="product-image" src={product.image} alt={`${product.name} in ${product.color}`} width="1000" height="1300" loading="lazy" decoding="async" />
                 <span className="product-tag">{product.tag}</span><span className="quick-view">QUICK VIEW <ArrowUpRight size={14}/></span>
               </button>
               <div className="product-info"><div><p className="product-category">{product.category} / 0{index + 1}</p><h3>{product.name}</h3><p className="product-color">{product.color}</p></div><span className="product-price">{money(product.price)}</span></div>
@@ -251,7 +278,7 @@ function App() {
       </main>
 
       <footer className="footer">
-        <div className="footer-main"><div className="footer-brand"><a className="footer-wordmark" href="#home">TWENTY—<br/>FOURTH<sup>®</sup></a><p>VINTAGE CHARACTER.<br/>MODERN IDENTITY.</p></div><div className="footer-links"><div><span className="footer-label">EXPLORE</span><a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#journal">Journal</a></div><div><span className="footer-label">FOLLOW ALONG</span><a href="https://instagram.com" target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={13}/></a><a href="mailto:hello@twentyfourth.ph">Get in touch <ArrowUpRight size={13}/></a></div></div></div>
+        <div className="footer-main"><div className="footer-brand"><a className="footer-wordmark" href="#home">TWENTY—<br/>FOURTH<sup>®</sup></a><p>VINTAGE CHARACTER.<br/>MODERN IDENTITY.</p></div><div className="footer-links"><div><span className="footer-label">EXPLORE</span><a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#journal">Journal</a></div><div><span className="footer-label">FOLLOW ALONG</span><span className="footer-coming-soon">Social links coming soon</span><span className="footer-coming-soon">Contact details coming soon</span></div></div></div>
         <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>VINTAGE CHARACTER. MODERN IDENTITY.</span><a href="#home">BACK TO TOP ↑</a></div>
       </footer>
 
@@ -260,7 +287,7 @@ function App() {
       {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
         <div ref={dialogRef} className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
           <button className="modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close"><X/></button>
-          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2 id="dialog-title">SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><div className="bag-thumb" style={{ backgroundImage: `url("${item.image}")` }}/><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><button className="button button-dark full-button" onClick={() => setNotice("Checkout will be available soon.")}>CHECKOUT <ArrowUpRight size={15}/></button></>}</> : <div className="product-modal-grid"><div className="modal-product-image" role="img" aria-label={`${selectedProduct.name} product preview image`} style={{ backgroundImage: `url("${selectedProduct.image}")` }}/><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2 id="dialog-title">{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><button className="button button-dark full-button" onClick={() => { addToBag(selectedProduct); setSelectedProduct(null); }}>ADD TO BAG <Plus size={15}/></button><p className="checkout-note">Preview item. Confirm final sizing, stock, and product details before launch.</p></div></div>}
+          {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2 id="dialog-title">SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><img className="bag-thumb" src={item.image} alt="" width="90" height="115" loading="lazy" decoding="async" /><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><button className="button button-dark full-button" onClick={() => setNotice("Checkout will be available soon.")}>CHECKOUT <ArrowUpRight size={15}/></button></>}</> : <div className="product-modal-grid"><img className="modal-product-image" src={selectedProduct.image} alt={`${selectedProduct.name} product preview`} width="900" height="1100" decoding="async" /><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2 id="dialog-title">{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><button className="button button-dark full-button" type="button" disabled aria-disabled="true">AVAILABLE AT LAUNCH</button><p className="checkout-note">This is a collection preview. Final pricing, sizes, availability, and ordering will be published before launch.</p></div></div>}
         </div>
       </div>}
 
