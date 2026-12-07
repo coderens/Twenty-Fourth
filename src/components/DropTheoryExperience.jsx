@@ -179,7 +179,8 @@ export default function DropTheoryExperience({
 
   const jumpTo = (id) => {
     setMobileMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: theme === "dark" ? "smooth" : "smooth" });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
   };
 
   return (
