@@ -1,6 +1,6 @@
 # Project guidance — Twenty-Fourth
 
-Read `BRAND-DESIGN-SYSTEM.md` before changing visual design or copy.
+Read `BRAND-DESIGN-SYSTEM.md` before changing visual design or copy. Read `docs/FRONTEND-QUALITY-PLAYBOOK.md` before planning larger UI, UX, performance, or accessibility work.
 
 ## Product context
 This is a Filipino vintage-inspired streetwear clothing label. Clothing is the primary business. Keep esports/community references secondary.
@@ -20,3 +20,13 @@ This is a Filipino vintage-inspired streetwear clothing label. Clothing is the p
 - Preserve mobile shopping functionality; do not hide core actions on small screens.
 - Do not claim checkout, newsletter delivery, inventory or payment is live unless integrated and tested.
 - Before declaring work complete, run the production build and inspect desktop and mobile layouts if a browser is available.
+
+
+## Design research and skill guidance
+- Use Jiro, Godly, and Land-book for pattern research; adapt ideas to Twenty-Fourth instead of copying templates.
+- Use UI UX Pro Max for design-system and UX review when the skill is available in the coding environment.
+- Use Emil Kowalski's skills for interaction design, animation audits, and motion performance.
+- Use Vercel Agent Skills for React performance and web-design/accessibility reviews.
+- Expo skills are for a future React Native/Expo app, not this React/Vite storefront.
+- SwiftUI Agent Skill is for a future native Apple app, not this web project.
+- See `docs/FRONTEND-QUALITY-PLAYBOOK.md` for the workflow, priority backlog, and launch requirements.
