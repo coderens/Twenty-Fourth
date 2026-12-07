@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://twentyfourth.vercel.app/sitemap.xml
