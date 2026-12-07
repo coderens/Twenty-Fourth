@@ -183,11 +183,11 @@ export default function NoirCampaignExperience({
       <div className="noir-microbar">
         <span>INDEPENDENT CLOTHING LABEL / PHILIPPINES</span>
         <span className="noir-microbar-center">STREETWEAR · VINTAGE · LIFESTYLE</span>
-        <span>EST. 2024 / TWENTY—FOURTH®</span>
+        <span>VINTAGE CHARACTER. MODERN IDENTITY.</span>
       </div>
 
       <nav className="noir-topnav" aria-label="Main navigation">
-        <a className="noir-topnav-logo" href="#campaign"><span aria-hidden="true">✳</span><b>TWENTY—FOURTH<sup>®</sup></b></a>
+        <a className="noir-topnav-logo" href="#campaign" aria-label="Twenty-Fourth home"><b>TWENTY—FOURTH<sup>®</sup></b></a>
         <div className="noir-topnav-links">
           <a href="#shop">SHOP</a>
           <a href="#drops">DROPS</a>
@@ -205,7 +205,7 @@ export default function NoirCampaignExperience({
       <section className="noir-hero" id="campaign" ref={heroRef}>
         <div className="noir-hero-bg-type" aria-hidden="true">24</div>
         <div className="noir-hero-copy">
-          <div className="noir-index-line noir-reveal"><span className="noir-live-dot"/> THE EVERYDAY ARCHIVE / EST. 2024</div>
+          <div className="noir-index-line noir-reveal"><span className="noir-live-dot"/> THE EVERYDAY ARCHIVE / CAMPAIGN 001</div>
           <h1 className="noir-display noir-reveal">
             <span>TWENTY—</span>
             <span className="noir-outline">FOURTH<sup>®</sup></span>
@@ -222,7 +222,7 @@ export default function NoirCampaignExperience({
         </div>
 
         <div className="noir-hero-art">
-          <div className="noir-hero-image" style={{ backgroundImage: `url("${featured?.image || campaignImages[0]}")` }}/>
+          <div className="noir-hero-image" style={{ backgroundImage: `url("${featured?.image || campaignImages[1]}")` }}/>
           <div className="noir-image-contrast"/>
           <div className="noir-art-word" aria-hidden="true">24</div>
           <div className="noir-hero-script" aria-hidden="true">Twenty<br/>Fourth</div>
