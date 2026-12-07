@@ -25,7 +25,8 @@ export async function getActiveProducts() {
         size,
         color,
         price_override,
-        stock_quantity
+        stock_quantity,
+        is_active
       ),
       product_images (
         id,
