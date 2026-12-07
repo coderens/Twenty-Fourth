@@ -43,3 +43,26 @@ body{background:var(--paper);color:var(--ink)}
   .ticker-track{animation:none}
   *,*::before,*::after{transition:none!important}
 }
+
+
+/* Accessibility and interaction polish */
+.skip-link{position:fixed;top:10px;left:10px;z-index:1000;padding:12px 16px;background:var(--ink);color:var(--paper);font:10px var(--mono);letter-spacing:.08em;transform:translateY(-160%);transition:transform .2s}
+.skip-link:focus{transform:translateY(0);outline:2px solid var(--gold);outline-offset:3px}
+.filter{border-radius:0}
+.filter[aria-pressed="true"]{color:var(--ink)}
+.menu-overlay{overscroll-behavior:contain}
+.menu-overlay nav a{min-height:64px}
+.modal-backdrop{overscroll-behavior:contain}
+.modal{overscroll-behavior:contain}
+.quantity-control button{min-width:36px;min-height:36px}
+.newsletter-form button{min-width:44px;min-height:44px}
+@media(max-width:640px){
+  .menu-trigger{min-width:44px;min-height:44px;display:grid;place-items:center}
+  .bag-trigger{min-height:44px;padding:0 4px}
+  .filter{min-height:40px;padding:0 3px}
+  .product-image-button{touch-action:manipulation}
+  .modal-backdrop{align-items:flex-end;padding:0}
+  .modal{width:100%;max-height:92dvh;border-radius:14px 14px 0 0;padding-bottom:max(25px,env(safe-area-inset-bottom))}
+  .bag-modal{width:100%}
+  .floating-bag{bottom:max(15px,env(safe-area-inset-bottom))}
+}
