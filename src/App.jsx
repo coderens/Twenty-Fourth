@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, ShoppingBag, Plus, Minus, Instagram, MoveUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, ShoppingBag, Plus, Minus, MoveUpRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -10,39 +10,6 @@ import AdminPage from "./pages/AdminPage";
 import CheckoutPage from "./pages/CheckoutPage";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const products = [
-  {
-    id: 1,
-    name: "Signature Boxy Hoodie",
-    category: "CORE 001",
-    price: null,
-    color: "Washed Charcoal",
-    tag: "CORE",
-    image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=85",
-    fit: "Relaxed fit / dropped shoulders"
-  },
-  {
-    id: 2,
-    name: "Vintage Boxy Graphic Tee",
-    category: "VINTAGE",
-    price: null,
-    color: "Vintage Cream",
-    tag: "VINTAGE",
-    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85",
-    fit: "Boxy fit / washed finish"
-  },
-  {
-    id: 3,
-    name: "Oversized Everyday Tee",
-    category: "CORE 001",
-    price: null,
-    color: "Concrete Grey",
-    tag: "CORE",
-    image: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=1000&q=85",
-    fit: "Oversized fit / clean branding"
-  }
-];
 
 const money = (amount) => amount == null ? "PRICE TBA" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(amount);
 
@@ -109,7 +76,7 @@ function Storefront() {
         }));
         setCatalogError("");
       })
-      .catch((error) => { if (active) setCatalogError(error.message || "Unable to load the collection."); })
+      .catch(() => { if (active) setCatalogError("Please try again in a moment. If the issue continues, check back soon."); })
       .finally(() => { if (active) setCatalogLoading(false); });
     return () => { active = false; };
   }, [catalogAttempt]);
