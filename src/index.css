@@ -827,3 +827,58 @@ section[id] {
     transition: none;
   }
 }
+
+
+/* Merchandising refinements */
+.product-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: #c9c1b1;
+  background: radial-gradient(circle at 50% 45%, #4b473d 0%, #302e29 58%, #24231f 100%);
+  text-align: center;
+}
+.product-image-placeholder strong {
+  font: 700 clamp(62px, 8vw, 105px)/.8 "Barlow Condensed", sans-serif;
+  letter-spacing: -.08em;
+}
+.product-image-placeholder span {
+  font: 8px var(--mono);
+  letter-spacing: .16em;
+}
+.product-image-placeholder small {
+  font: 7px var(--mono);
+  letter-spacing: .11em;
+  color: #a69b83;
+}
+.product-availability {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  z-index: 2;
+  padding: 7px 9px;
+  font: 8px var(--mono);
+  letter-spacing: .1em;
+}
+.product-availability-sold {
+  background: #171717;
+  color: #e8e4dc;
+  border: 1px solid rgba(232, 228, 220, .38);
+}
+@media (max-width: 640px) {
+  .product-availability {
+    top: 8px;
+    right: 8px;
+    padding: 6px 7px;
+    font-size: 7px;
+  }
+  .product-image-placeholder strong {
+    font-size: 72px;
+  }
+  .product-image-placeholder small {
+    max-width: 19ch;
+    line-height: 1.5;
+  }
+}
