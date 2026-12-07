@@ -146,8 +146,6 @@ export default function NoirCampaignExperience({
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === "Escape") setMenuOpen(false);
-      if (event.key === "ArrowRight") setCampaignIndex((value) => (value + 1) % 3);
-      if (event.key === "ArrowLeft") setCampaignIndex((value) => (value + 2) % 3);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -264,7 +262,17 @@ export default function NoirCampaignExperience({
         <div className="noir-shop-foot"><span>DESIGNED FOR DAILY ROTATION.</span><button type="button" onClick={() => { onFilterChange("ALL"); scrollTo("shop"); }}>VIEW ALL PIECES <ArrowUpRight size={14}/></button></div>
       </section>
 
-      <section className="noir-billboard" id="lookbook">
+      <section
+        className="noir-billboard"
+        id="lookbook"
+        tabIndex={0}
+        aria-label="Campaign showcase. Use the left and right arrow keys to change the image."
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "ArrowRight") setCampaignIndex((value) => (value + 1) % 3);
+          if (event.key === "ArrowLeft") setCampaignIndex((value) => (value + 2) % 3);
+        }}
+      >
         <div className="noir-billboard-photo" style={{ backgroundImage: `url("${campaignImages[campaignIndex + 1]}")` }}/>
         <div className="noir-billboard-scrim"/>
         <div className="noir-billboard-large" aria-hidden="true">24</div>
@@ -309,7 +317,7 @@ export default function NoirCampaignExperience({
         </div>
       </section>
 
-      <section className="noir-faq">
+      <section className="noir-faq" id="faq">
         <div className="noir-section-heading"><span>08 / THE DETAILS</span><span>GOOD TO KNOW</span></div>
         <div className="noir-faq-layout"><div><p className="noir-kicker">CLEAR FROM THE START</p><h2>THE<br/><em>DETAILS.</em></h2></div><div className="noir-faq-list">
           <details><summary>CAN I PAY DIRECTLY ON THE WEBSITE? <Plus size={16}/></summary><p>Online payment is not enabled yet. Order requests and payment arrangements are confirmed separately through the store team.</p></details>
