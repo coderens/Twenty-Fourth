@@ -34,7 +34,7 @@ export default function ProductDetailDialog({ product, onClose, onAddToBag }) {
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  const colorVariants = sortSizes(variants.filter((variant) => variant.color === activeColor));
+  const colorVariants = sortSizes(variants.filter((variant) => (variant.color || "") === activeColor));
   const selectedVariant = colorVariants.find((variant) => variant.id === selectedVariantId) || null;
   const selectedPrice = selectedVariant
     ? (selectedVariant.price_override == null ? product.price : Number(selectedVariant.price_override))
@@ -46,12 +46,8 @@ export default function ProductDetailDialog({ product, onClose, onAddToBag }) {
       ? [{ public_url: product.image, alt_text: product.name }]
       : [];
   const activeImage = images[activeImageIndex] || images[0] || null;
-  const canAdd = Boolean(
-    selectedVariant &&
-    selectedStock > 0 &&
-    selectedPrice != null &&
-    Number.isFinite(Number(selectedPrice))
-  );
+  const hasPrice = selectedPrice != null && Number.isFinite(Number(selectedPrice));
+  const canAdd = Boolean(selectedVariant && selectedStock > 0 && hasPrice);
 
   const chooseColor = (color) => {
     setActiveColor(color);
@@ -182,11 +178,11 @@ export default function ProductDetailDialog({ product, onClose, onAddToBag }) {
           disabled={!canAdd}
           onClick={() => selectedVariant && onAddToBag(product, selectedVariant)}
         >
-          {selectedVariant && canAdd
-            ? <>ADD TO BAG <span>{money(selectedPrice)}</span><ArrowUpRight size={16} /></>
-            : selectedVariant && selectedPrice == null
-              ? "PRICE NOT AVAILABLE"
-              : "SELECT A SIZE"}
+          {selectedVariant
+            ? canAdd
+              ? <>ADD TO BAG <span>{money(selectedPrice)}</span><ArrowUpRight size={16} /></>
+              : hasPrice ? "SOLD OUT" : "PRICE NOT AVAILABLE"
+            : "SELECT A SIZE"}
         </button>
 
         <p className="product-order-note">
@@ -195,8 +191,8 @@ export default function ProductDetailDialog({ product, onClose, onAddToBag }) {
 
         <div className="product-detail-disclosures">
           <details>
-            <summary>PRODUCT INFORMATION <span>＋</span></summary>
-            <p>{product.description || "Additional product information has not been provided for this piece yet."}</p>
+            <summary>SIZE GUIDE <span>＋</span></summary>
+            <p>A measurement chart has not been added for this piece yet. Exact garment measurements will be shown here once they are confirmed.</p>
           </details>
           <details>
             <summary>ORDER & DELIVERY <span>＋</span></summary>
