@@ -273,6 +273,7 @@ function Storefront() {
           onFilterChange={setActiveFilter}
           onProductOpen={setSelectedProduct}
           onBagOpen={() => setSelectedProduct({ type: "bag" })}
+          bagCount={bagCount}
           catalogLoading={catalogLoading}
           catalogError={catalogError}
           onRetry={() => { setCatalogLoading(true); setCatalogError(""); setCatalogAttempt((attempt) => attempt + 1); }}
