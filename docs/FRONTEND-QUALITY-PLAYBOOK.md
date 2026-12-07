@@ -45,6 +45,25 @@ Existing project technologies:
 
 Do not add another animation or UI library without a clear requirement and bundle/accessibility review. Expo skills are not applied to this React/Vite web app; SwiftUI guidance is reserved for a native Apple app.
 
+
+## Brand and interaction references
+
+### Reference websites
+
+- [KNS Esports](https://officialknsesports.com/): supplied as a reference for a cohesive identity and community-facing presentation. The site could not be inspected reliably during this pass, so no specific layout or interaction is treated as verified.
+- [Tyrant Esports](https://tyrantesports.com/): useful reference for confident brand positioning, a clear origin story, editorial storytelling, and a collection archive. Adapt the storytelling structure only; Twenty-Fourth remains an apparel-first brand and must not copy Tyrant's esports identity, assets, or page design.
+
+### Skills and implementation guidance
+
+- [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill): apply its priority order—accessibility, touch interaction, performance, responsive layout, typography/color, motion, forms, and navigation. Full searchable skill assets are not bundled in this repository unless installed through the Codex skill workflow.
+- [Emil Kowalski Skills](https://github.com/emilkowalski/skills): use motion only where it clarifies hierarchy or feedback; favor intentional easing, interruptible interactions, and reduced-motion support.
+- [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines): check semantic controls, labels, focus states, reduced motion, image dimensions/loading, form autocomplete, and mobile safe areas.
+- [GSAP](https://github.com/greensock/GSAP) and [Lenis](https://github.com/darkroomengineering/lenis): already present in the project; do not add overlapping animation libraries.
+- [React Bits](https://github.com/DavidHDev/react-bits): use only individual components that fit the editorial direction and can be made accessible without unnecessary dependencies.
+- [Impeccable](https://github.com/pbakaus/impeccable): use as a design critique pass for hierarchy, spacing, typography, and consistency when available in the coding environment.
+
+These are reference and review frameworks, not a requirement to install every library. Keep the storefront lean and use the existing React/Vite, GSAP, Lenis, and Lucide stack unless a concrete need justifies a change.
+
 ## Improvement workflow
 
 1. **Inspect** — read `AGENTS.md`, this playbook, and `BRAND-DESIGN-SYSTEM.md`; inspect the actual components and current behavior.
