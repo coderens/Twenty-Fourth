@@ -59,6 +59,9 @@ function App() {
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
   const heroRef = useRef(null);
+  const dialogRef = useRef(null);
+  const menuRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
   const visibleProducts = useMemo(() => activeFilter === "ALL" ? products : products.filter((p) => p.category === activeFilter), [activeFilter]);
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
@@ -105,17 +108,52 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = selectedProduct || menuOpen ? "hidden" : "";
+    const overlayOpen = Boolean(selectedProduct || menuOpen);
+    const previousOverflow = document.body.style.overflow;
+
+    if (overlayOpen) {
+      previousFocusRef.current = document.activeElement;
+      document.body.style.overflow = "hidden";
+      const activeLayer = selectedProduct ? dialogRef.current : menuRef.current;
+      const firstControl = activeLayer?.querySelector(
+        'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      firstControl?.focus();
+    }
+
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         setSelectedProduct(null);
         setMenuOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !overlayOpen) return;
+
+      const activeLayer = selectedProduct ? dialogRef.current : menuRef.current;
+      const controls = activeLayer?.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!controls?.length) return;
+
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
+
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (overlayOpen && previousFocusRef.current instanceof HTMLElement) {
+        previousFocusRef.current.focus();
+      }
     };
   }, [selectedProduct, menuOpen]);
 
@@ -227,10 +265,10 @@ function App() {
         <div className="footer-bottom"><span>© 2026 TWENTY-FOURTH®. ALL RIGHTS RESERVED.</span><span>MADE WITH INTENTION IN THE PHILIPPINES.</span><a href="#home">BACK TO TOP ↑</a></div>
       </footer>
 
-      {menuOpen && <div className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
+      {menuOpen && <div ref={menuRef} className="menu-overlay" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Main menu"><button className="overlay-close" onClick={closeMenu} aria-label="Close menu"><X/></button><span className="eyebrow">TWENTY-FOURTH® / MENU</span><nav><a href="#shop" onClick={closeMenu}>SHOP <MoveUpRight/></a><a href="#story" onClick={closeMenu}>OUR STORY <MoveUpRight/></a><a href="#journal" onClick={closeMenu}>JOURNAL <MoveUpRight/></a></nav><p>ONE NAME. ONE PRIDE. ONE LEGACY.</p></div>}
 
       {selectedProduct && <div className="modal-backdrop" onClick={() => setSelectedProduct(null)}>
-        <div className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
+        <div ref={dialogRef} className={selectedProduct.type === "bag" ? "modal bag-modal" : "modal product-modal"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()}>
           <button className="modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close"><X/></button>
           {selectedProduct.type === "bag" ? <><p className="eyebrow">YOUR SELECTION</p><h2 id="dialog-title">SHOPPING BAG <span>({bagCount})</span></h2>{bag.length === 0 ? <div className="empty-bag"><p>Your bag is taking it easy.</p><button className="button button-dark" onClick={() => setSelectedProduct(null)}>EXPLORE THE COLLECTION <ArrowRight size={15}/></button></div> : <><div className="bag-items">{bag.map((item) => <div className="bag-item" key={item.id}><div className="bag-thumb" style={{ backgroundImage: `url("${item.image}")` }}/><div className="bag-item-info"><h3>{item.name}</h3><p>{item.color}</p><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13}/></button></div></div></div>)}</div><div className="bag-total"><span>SUBTOTAL</span><strong>{money(bagTotal)}</strong></div><p className="checkout-note">Shipping and payment are arranged at checkout. Checkout is not connected in this preview.</p><button className="button button-dark full-button" onClick={() => setNotice("Checkout will be available soon.")}>CHECKOUT <ArrowUpRight size={15}/></button></>}</> : <div className="product-modal-grid"><div className="modal-product-image" role="img" aria-label={`${selectedProduct.name} product preview image`} style={{ backgroundImage: `url("${selectedProduct.image}")` }}/><div className="modal-product-copy"><p className="eyebrow">{selectedProduct.category} / {selectedProduct.tag}</p><h2 id="dialog-title">{selectedProduct.name}</h2><p className="modal-price">{money(selectedProduct.price)}</p><p className="modal-description">{selectedProduct.fit}. A considered everyday piece from the Twenty-Fourth first release.</p><div className="detail-line"><span>COLOR</span><strong>{selectedProduct.color}</strong></div><div className="detail-line"><span>FIT</span><strong>RELAXED FIT</strong></div><button className="button button-dark full-button" onClick={() => { addToBag(selectedProduct); setSelectedProduct(null); }}>ADD TO BAG <Plus size={15}/></button><p className="checkout-note">Preview item. Confirm final sizing, stock, and product details before launch.</p></div></div>}
         </div>
