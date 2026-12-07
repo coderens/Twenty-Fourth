@@ -60,6 +60,7 @@ function Storefront() {
   const [catalogProducts, setCatalogProducts] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -111,7 +112,7 @@ function Storefront() {
       .catch((error) => { if (active) setCatalogError(error.message || "Unable to load the collection."); })
       .finally(() => { if (active) setCatalogLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [catalogAttempt]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -283,8 +284,10 @@ function Storefront() {
         <section className="shop-section section-pad" id="shop">
           <div className="section-heading" data-reveal><div><p className="eyebrow">THE FIRST RELEASE</p><h2>THE FIRST <em>DROP.</em></h2></div><p className="section-heading-note">Core essentials and vintage-inspired pieces.<br/>One direction, made for everyday wear.</p></div>
           <div className="shop-toolbar" data-reveal><div className="filters" role="group" aria-label="Filter products">{["ALL", "CORE 001", "VINTAGE"].map((filter) => <button key={filter} type="button" className={activeFilter === filter ? "filter active" : "filter"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><span className="product-count">{catalogLoading ? "LOADING COLLECTION…" : `${visibleProducts.length} PIECES · LIVE CATALOG`}</span></div>
-          {!catalogLoading && !catalogError && visibleProducts.length === 0 && <p className="checkout-note">The collection is being prepared. New pieces will appear here when published.</p>}
-          <div className="product-grid">
+          {catalogError && <div className="catalog-state" role="alert"><p>THE COLLECTION COULDN'T LOAD.</p><span>{catalogError}</span><button type="button" className="underlined-link" onClick={() => { setCatalogLoading(true); setCatalogError(""); setCatalogAttempt((attempt) => attempt + 1); }}>TRY AGAIN <ArrowRight size={14}/></button></div>}
+          {!catalogLoading && !catalogError && visibleProducts.length === 0 && <div className="catalog-state" role="status"><p>{catalogProducts.length ? "NO PIECES IN THIS COLLECTION YET." : "THE FIRST DROP IS IN PREPARATION."}</p><span>{catalogProducts.length ? "Try another collection filter." : "New pieces will appear here when the collection is ready."}</span>{activeFilter !== "ALL" && <button type="button" className="underlined-link" onClick={() => setActiveFilter("ALL")}>VIEW ALL PIECES <ArrowRight size={14}/></button>}</div>}
+          <div className="product-grid" aria-live="polite" aria-busy={catalogLoading}>
+            {catalogLoading && Array.from({ length: 3 }).map((_, index) => <div className="product-skeleton" key={index} aria-hidden="true"><div className="product-skeleton-image"/><div className="product-skeleton-line"/><div className="product-skeleton-line short"/></div>)}
             {visibleProducts.map((product, index) => <article className="product-card" key={product.id} data-reveal>
               <button className="product-image-button" onClick={() => { setSelectedProduct(product); setSelectedVariantId(product.variants?.[0]?.id || ""); }} aria-label={`View ${product.name}`}>
                 {product.image ? <img className="product-image" src={product.image} alt={`${product.name} in ${product.color}`} width="1000" height="1300" loading="lazy" decoding="async" /> : <span className="product-image" aria-label="Product image coming soon" />}
@@ -346,7 +349,7 @@ function Storefront() {
 
         <section className="newsletter-section section-pad" id="newsletter">
           <div className="newsletter-top" data-reveal><p className="eyebrow">STAY IN THE LOOP</p><span>THE 24 DISPATCH / 001</span></div>
-          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">EMAIL UPDATES FROM TWENTY-FOURTH. UNSUBSCRIBE ANYTIME.</span></div></div>
+          <div className="newsletter-content" data-reveal><h2>THE NEXT<br/><em>CHAPTER.</em></h2><div className="newsletter-form-wrap"><p>New releases, stories, and things worth keeping. Straight to your inbox, only when it matters.</p><form className="newsletter-form" onSubmit={subscribe}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" spellCheck={false} placeholder="YOUR EMAIL ADDRESS…" value={email} onChange={(e) => setEmail(e.target.value)} required/><button type="submit" aria-label="Subscribe"><ArrowUpRight size={20}/></button></form><span className="form-note">JOIN THE LIST FOR RELEASE NEWS. EMAIL DISPATCH BEGINS AT LAUNCH.</span></div></div>
         </section>
       </main>
 
