@@ -209,7 +209,7 @@ export default function NoirCampaignExperience({
         <div className="noir-topnav-actions">
           <a href="/account">ACCOUNT <ArrowUpRight size={13}/></a>
           <button type="button" onClick={onBagOpen}>BAG <ArrowUpRight size={13}/></button>
-          <button type="button" className="noir-topnav-menu" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu size={18}/></button>
+          <button type="button" className="noir-topnav-menu" onClick={() => setMenuOpen(true)} aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="noir-navigation"><Menu size={18}/></button>
         </div>
       </nav>
 
